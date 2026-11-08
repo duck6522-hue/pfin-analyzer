@@ -223,6 +223,21 @@ details.map summary{cursor:pointer;color:var(--ink2)}
 .tcb{width:40px;height:40px;border:1px solid var(--line)}
 .gpb[aria-pressed="true"] i,.tcb[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
 .note{font-size:12px;color:var(--muted);line-height:1.7}
+/* analysis cards */
+.hrow2{padding:12px 0;border-top:1px solid var(--line)}.hrow2:first-child{border-top:0;padding-top:0}
+.hh{display:flex;align-items:center;gap:8px}.hh b{font-weight:800;flex:1}.hv2{font-weight:900;font-size:19px;font-variant-numeric:tabular-nums}
+.hbar{position:relative;height:12px;border-radius:8px;background:var(--wash);margin:9px 0 5px}.hbar i{display:block;height:100%;border-radius:8px}.hbar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);border-radius:1px}
+.hn{font-size:12px;color:var(--muted)}
+.frow{padding:9px 0}.ftop{display:flex;align-items:center;gap:8px}.fdot{width:10px;height:10px;border-radius:50%;flex:none}.fn{flex:1;font-weight:800}.fa{font-weight:900;font-variant-numeric:tabular-nums}.fp{width:44px;text-align:right;font-size:12px;font-weight:700;color:var(--muted)}
+.fbar{height:10px;border-radius:8px;background:var(--wash);margin-top:7px}.fbar i{display:block;height:100%;border-radius:8px}
+.sub2{font-size:13px;color:var(--ink2);margin:-4px 0 6px}
+.crow{display:flex;align-items:center;gap:8px;margin-top:14px}.ar{font-size:11px;font-weight:900;width:18px;text-align:center}.ar.up{color:var(--crit)}.ar.dn{color:var(--good)}
+.cn{flex:1;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cd{font-weight:900;font-variant-numeric:tabular-nums}
+.cbar{height:8px;border-radius:6px;background:var(--wash);margin:6px 0 2px 26px}.cbar i{display:block;height:100%;border-radius:6px}.cs{font-size:11.5px;color:var(--muted);margin-left:26px}
+.ol{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.ol b{font-size:30px;font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums}.ol span{color:var(--ink2);font-size:13.5px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cw{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding-bottom:2px}
+.cell{aspect-ratio:1/1.05;border-radius:10px;padding:3px 4px;display:flex;flex-direction:column;justify-content:space-between;background:color-mix(in srgb,var(--exp) var(--l),var(--wash));min-width:0;overflow:hidden}
+.cell .dn{font-size:10.5px;font-weight:700;color:var(--ink2)}.cell .dv{font-size:10.5px;font-weight:900;text-align:right;color:var(--ink);white-space:nowrap}.cell.max{outline:2px solid var(--exp)}.cell.nx{background:transparent}
 #tip{position:fixed;z-index:40;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:12.5px;white-space:pre;max-width:260px}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}.rbar i{transition:width .3s}}
 @media (max-width:420px){.hv{font-size:34px}.tabs button{font-size:14px}}
@@ -451,7 +466,9 @@ function detectMap(h){
 /* ---------- state ---------- */
 var SAVE_RE=/(?<!非)(貯金|貯蓄)|積立|つみたて|NISA|iDeCo|投資信託|金融商品/i;
 var KEY='pfin-analyzer:v1';
-var S={partial:null,tab:'sum',last3:[],catOrder:[],catIdx:{},pillCats:[],cat:null,catAll:false,q:'',kind:'exp',sort:'big',lim:20,saved:false,future:false,futureN:0,allTx:[],raw:null,map:{},tx:[],info:{},sel:'all',sample:false};
+var FIXED_RE=/住居|家賃|光熱|通信|保険|サブスク|ローン/;
+function isFixedTx(t){return S.hasFix?!!t.fixed:FIXED_RE.test(t.cat)}
+var S={hasFix:false,partial:null,tab:'sum',last3:[],catOrder:[],catIdx:{},pillCats:[],cat:null,catAll:false,q:'',kind:'exp',sort:'big',lim:20,saved:false,future:false,futureN:0,allTx:[],raw:null,map:{},tx:[],info:{},sel:'all',sample:false};
 
 function buildTx(){
   var h=S.raw.header,rows=S.raw.rows,m=S.map,tx=[],skipped=0,excluded=0,bad=0;
@@ -494,6 +511,7 @@ function applyFuture(){
   var act=S.allTx.filter(function(t){return t.d<=now});if(!act.length)act=S.allTx;
   var am=monthsOf(act),lastM=am[am.length-1],maxD=0;
   act.forEach(function(t){if(t.ym===lastM&&t.d.getDate()>maxD)maxD=t.d.getDate()});
+  S.hasFix=S.allTx.some(function(t){return t.fixed&&t.amt<0&&!t.saving});
   S.partial=(am.length>=2&&maxD<20)?lastM:null;
   S.last3=am.filter(function(m){return m!==S.partial}).slice(-3);recolor();
 }
@@ -616,7 +634,7 @@ function analyze(){
   var pm=null,focus=null,rm=monthsOf(cur).filter(function(m){return m!==S.partial});
   if(isM){var idx=months.indexOf(S.sel);if(idx>0)pm=months[idx-1];focus=S.sel}
   else if(rm.length>=2){pm=rm[rm.length-2];focus=rm[rm.length-1]}
-  return{cur:cur,exp:exp,inc:inc,E:E,I:I,SV:-sum(sav,function(t){return t.amt}),by:by,months:months,catList:catList,wk:wk,days:days,pm:pm,focus:focus,
+  return{cur:cur,exp:exp,inc:inc,E:E,I:I,SV:-sum(sav,function(t){return t.amt}),by:by,months:months,catList:catList,wk:wk,days:days,pm:pm,focus:focus,FE:-sum(exp.filter(isFixedTx),function(t){return t.amt}),
     avg:(function(){var b=isM?cur:cur.filter(function(t){return t.ym!==S.partial}),n=Math.max(1,monthsOf(b).length);
       return{n:n,E:-sum(b.filter(function(t){return t.amt<0&&!t.saving}),function(t){return t.amt})/n,I:sum(b.filter(function(t){return t.amt>0}),function(t){return t.amt})/n}})()};
 }
@@ -722,6 +740,8 @@ var IC={
   bars:'M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z',
   bulb:'M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z',
   search:'M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+  check:'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+  swap:'M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z',
   save:'M19 7h-1V6a3 3 0 00-3-3H9a3 3 0 00-3 3v1H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2zM8 6a1 1 0 011-1h6a1 1 0 011 1v1H8V6z'
 };
 function ic(n,s){return '<svg width="'+(s||18)+'" height="'+(s||18)+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+IC[n]+'"/></svg>'}
@@ -775,6 +795,8 @@ function monthChart(A){
   var g='<defs><linearGradient id="gInc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--inc)"/><stop offset="1" stop-color="color-mix(in srgb,var(--inc) 70%,#00b8d4)"/></linearGradient><linearGradient id="gExp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--exp)"/><stop offset="1" stop-color="color-mix(in srgb,var(--exp) 70%,#ff2d95)"/></linearGradient></defs>';
   for(var i=0;i<=4;i++){var v=mx/4*i,y=sy(v);
     g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end">'+short(Math.round(v))+'</text>';}
+  var cmL=A.months.filter(function(m){return m!==S.partial}),avgE=cmL.length?sum(cmL,function(m){return A.by[m].exp})/cmL.length:0;
+  if(avgE>0)g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+sy(avgE)+'" y2="'+sy(avgE)+'" stroke="var(--exp)" stroke-width="1.5" stroke-dasharray="5 4" opacity=".8"/><text x="'+(W-pr)+'" y="'+(sy(avgE)-5)+'" text-anchor="end" style="fill:var(--exp);font-weight:700">支出の平均 '+short(Math.round(avgE))+'</text>';
   var inSel=function(m){return S.sel==='all'||(S.sel==='r3'?S.last3.indexOf(m)>=0:S.sel===m)};
   A.months.forEach(function(m,i){
     var x0=pl+i*slot+(slot-52)/2,b=A.by[m],dim=!inSel(m);
@@ -812,14 +834,77 @@ function heroSum(A){
     '<div class="tile"><div class="tl">'+ic('wallet',16)+'収支</div><div class="tv">'+(bal<0?'-':'')+yenN(bal)+'<small>円</small></div><div class="ts">'+(bal>=0?'黒字':'赤字')+'</div></div></div>'+
     '<div class="strip">'+ic('save',18)+'<span>貯蓄率</span><b>'+(rate===null?'—':rate.toFixed(1)+'%')+'</b>'+(A.SV?'<small>貯蓄・投資 '+yen(A.SV)+' は支出に含めず</small>':'')+'</div></div>';
 }
+var STL={good:'目安内',warn:'もう少し',crit:'見直し'};
+function stat(v,t,d){return d==='min'?(v>=t?'good':v>=t*.5?'warn':'crit'):(v<=t?'good':v<=t*1.2?'warn':'crit')}
+function healthCard(A){
+  if(A.I<=0)return '';
+  var I=A.I,sc=function(re){return sum(A.catList.filter(function(c){return re.test(c.n)}),function(c){return c.v})};
+  var rows=[{n:'貯蓄率',v:(I-A.E)/I*100,t:20,d:'min',goal:'20%以上',hint:'収入のうち使わなかった割合'},
+    {n:'固定費の割合',v:A.FE/I*100,t:50,d:'max',goal:'50%以下',hint:'家賃・通信費・保険・サブスクなど'}];
+  var hv=sc(/住居|家賃/);if(hv>0)rows.push({n:'住居費の割合',v:hv/I*100,t:30,d:'max',goal:'30%以下',hint:'家賃など'});
+  var fv=sc(/食費/);if(fv>0)rows.push({n:'食費の割合',v:fv/I*100,t:20,d:'max',goal:'20%以下',hint:'外食・ランチを含む'});
+  return '<section class="card">'+cardHead('check','家計の健康診断')+'<p class="sub2">収入に対する割合を、一般的な目安と比べます。</p>'+rows.map(function(r){
+    var st=stat(r.v,r.t,r.d),scale=Math.max(60,r.v*1.15,r.t*1.6);
+    return '<div class="hrow2"><div class="hh"><b>'+r.n+'</b><span class="hv2">'+r.v.toFixed(1)+'%</span><span class="tag '+(st==='good'?'good':st==='warn'?'warn':'crit')+'">'+STL[st]+'</span></div>'+
+      '<div class="hbar"><i style="width:'+clamp(Math.max(r.v,0)/scale*100,0,100)+'%;background:var(--'+st+')"></i><em style="left:'+(r.t/scale*100)+'%"></em></div>'+
+      '<div class="hn">目安 '+r.goal+'（'+r.hint+'）</div></div>'}).join('')+'</section>';
+}
+function flowCard(A){
+  if(A.I<=0)return '';
+  var I=A.I,left=I-A.E-A.SV;
+  var rows=[['固定費',A.FE,'var(--p)'],['変動費',A.E-A.FE,'var(--exp)'],['貯蓄・投資',A.SV,'var(--inc)'],[left>=0?'残り':'不足',Math.abs(left),left>=0?'var(--muted)':'var(--crit)']];
+  return '<section class="card">'+cardHead('wallet','収入の使い道')+'<p class="sub2">収入 '+yen(I)+' を 100% として、何に使ったかを見ます。</p>'+rows.map(function(r){
+    return '<div class="frow"><div class="ftop"><i class="fdot" style="background:'+r[2]+'"></i><span class="fn">'+r[0]+'</span><span class="fa">'+yen(r[1])+'</span><span class="fp">'+Math.round(r[1]/I*100)+'%</span></div><div class="fbar"><i style="width:'+Math.min(100,r[1]/I*100)+'%;background:'+r[2]+'"></i></div></div>'}).join('')+
+    (left<0?'<p class="foot">「不足」は、収入より多く使った分（貯金などの取り崩し）です。</p>':'')+'</section>';
+}
+function changeCard(A){
+  var cm=A.focus;if(!cm||cm===S.partial)return '';
+  var ms=monthsOf(S.tx).filter(function(m){return m!==S.partial}),i=ms.indexOf(cm);if(i<1)return '';
+  var prev=ms.slice(Math.max(0,i-3),i),n=prev.length,cur={},base={},bt=0,ct=0;
+  S.tx.forEach(function(t){if(t.amt<0&&!t.saving){
+    if(t.ym===cm){cur[t.cat]=(cur[t.cat]||0)-t.amt;ct-=t.amt}
+    else if(prev.indexOf(t.ym)>=0){base[t.cat]=(base[t.cat]||0)-t.amt/n;bt-=t.amt/n}}});
+  var ks={};Object.keys(cur).concat(Object.keys(base)).forEach(function(k){ks[k]=1});
+  var thr=Math.max(1000,bt*.02),df=Object.keys(ks).map(function(k){return{n:k,d:(cur[k]||0)-(base[k]||0),b:base[k]||0,c:cur[k]||0}});
+  var ups=df.filter(function(x){return x.d>=thr}).sort(function(a,b){return b.d-a.d}).slice(0,4),dns=df.filter(function(x){return x.d<=-thr}).sort(function(a,b){return a.d-b.d}).slice(0,3);
+  if(!ups.length&&!dns.length)return '';
+  var mx=Math.max.apply(null,ups.concat(dns).map(function(x){return Math.abs(x.d)})),tp=bt>0?(ct-bt)/bt*100:0;
+  var row=function(x){var up=x.d>0;return '<div class="crow"><span class="ar '+(up?'up':'dn')+'">'+(up?'▲':'▼')+'</span><span class="cn">'+esc(x.n)+'</span><span class="cd" style="color:var(--'+(up?'crit':'good')+')">'+(up?'+':'-')+yen(Math.abs(x.d))+'</span></div><div class="cbar"><i style="width:'+Math.max(3,Math.abs(x.d)/mx*100)+'%;background:var(--'+(up?'crit':'good')+')"></i></div><div class="cs">平均 '+yen(x.b)+' → '+ymLabel(cm).slice(5)+' '+yen(x.c)+'</div>'};
+  return '<section class="card">'+cardHead('swap','いつもとの違い')+'<p class="sub2">'+ymLabel(cm)+'の支出は '+yen(ct)+'。直前'+n+'か月の平均（'+yen(bt)+'）より '+(tp>=0?'+':'')+tp.toFixed(1)+'% です。</p>'+
+    ups.map(row).join('')+dns.map(row).join('')+'</section>';
+}
+function outlookCard(A){
+  if(modeOf()!=='month'||S.sel!==S.partial)return '';
+  var prev=monthsOf(S.tx).filter(function(m){return m!==S.partial}).slice(-3);if(!prev.length)return '';
+  var y=+S.sel.slice(0,4),mo=+S.sel.slice(5),dim=new Date(y,mo,0).getDate(),dEl=0;
+  A.cur.forEach(function(t){var d=t.d.getDate();if(d>dEl)dEl=d});if(!dEl)return '';
+  var pe=0,pf=0;S.tx.forEach(function(t){if(t.amt<0&&!t.saving&&prev.indexOf(t.ym)>=0){pe-=t.amt;if(isFixedTx(t))pf-=t.amt}});pe/=prev.length;pf/=prev.length;
+  var proj=(A.E-A.FE)/dEl*dim+Math.max(pf,A.FE),df=proj-pe;
+  return '<section class="card">'+cardHead('trend','月末の見通し')+'<div class="ol"><b>約 '+yen(proj)+'</b><span>直前'+prev.length+'か月の平均 '+yen(pe)+' より '+(df>=0?'+':'-')+yen(Math.abs(df))+'</span></div><p class="foot" style="margin-top:6px">'+dEl+'日までの支出は '+yen(A.E)+'。固定費は平均の額、変動費は今のペースで月末まで続くとして計算しています。</p></section>';
+}
+function calendarCard(A){
+  if(modeOf()!=='month')return '';
+  var y=+S.sel.slice(0,4),mo=+S.sel.slice(5),dim=new Date(y,mo,0).getDate(),first=new Date(y,mo-1,1).getDay(),day={},items={};
+  A.exp.forEach(function(t){var d=t.d.getDate();day[d]=(day[d]||0)-t.amt;(items[d]=items[d]||[]).push(t)});
+  var mx=Math.max.apply(null,Object.keys(day).map(function(k){return day[k]}).concat([1])),h='';
+  ['日','月','火','水','木','金','土'].forEach(function(w){h+='<div class="cw">'+w+'</div>'});
+  for(var i=0;i<first;i++)h+='<div class="cell nx"></div>';
+  for(var d=1;d<=dim;d++){
+    var v=day[d]||0,tip=mo+'月'+d+'日'+(v?'\n'+yen(v)+'\n'+items[d].sort(function(a,b){return a.amt-b.amt}).slice(0,3).map(function(t){return t.desc+' '+yen(-t.amt)}).join('\n'):'\n支出なし');
+    h+='<div class="cell'+(v>0&&v===mx?' max':'')+'" style="--l:'+(v?Math.round(14+v/mx*56):0)+'%" data-tip="'+esc(tip)+'"><span class="dn">'+d+'</span><span class="dv">'+(v?short(Math.round(v)):'')+'</span></div>';
+  }
+  return '<section class="card">'+cardHead('cal','日ごとの支出')+'<p class="sub2">濃い日ほど支出が多い日です。枠が付いた日が最も多い日です。</p><div class="cal">'+h+'</div></section>';
+}
 function tabSum(A){
-  var ins=insights(A).map(function(x){return '<div class="in"><span class="tag '+x.t+'">'+x.l+'</span><div><h3>'+esc(x.h)+'</h3><p>'+esc(x.b)+'</p></div></div>'}).join('');
+  var ins=insights(A).filter(function(x){return x.l!=='前月比'&&!/^貯蓄率は/.test(x.h)}).map(function(x){return '<div class="in"><span class="tag '+x.t+'">'+x.l+'</span><div><h3>'+esc(x.h)+'</h3><p>'+esc(x.b)+'</p></div></div>'}).join('');
   var wm=Math.max.apply(null,A.wk.concat([1])),WD=['日','月','火','水','木','金','土'];
   var wk=A.wk.map(function(v,i){return '<div data-tip="'+WD[i]+'曜 '+yen(v)+'"><span>'+short(Math.round(v))+'</span><i style="height:'+Math.max(3,v/wm*100)+'px"></i><b>'+WD[i]+'</b></div>'}).join('');
   var h='';
   if(S.sample)h+='<div class="card hint"><strong>いまはサンプルデータを表示しています</strong><span>手取り月30万円（ボーナスは夏冬1か月分ずつ）で一人暮らしをしている人を想定した例です。CSV・PDF・メモを読み込むと、自分のデータに置き換わります。</span><button class="btn" id="pickFile" type="button">データを読み込む</button></div>';
   h+=heroSum(A)+periodUI()+metaUI();
+  h+=outlookCard(A)+healthCard(A)+flowCard(A)+changeCard(A);
   h+='<section class="card">'+cardHead('bars','月ごとの収入と支出')+'<div class="legend"><span><i class="sw" style="background:var(--inc)"></i>収入</span><span><i class="sw" style="background:var(--exp)"></i>支出</span><span>棒をタップすると、その月だけを分析します</span></div>'+monthChart(A)+'</section>';
+  h+=calendarCard(A);
   h+='<section class="card">'+cardHead('bulb','気づいたこと')+'<div class="ins">'+(ins||'<p class="empty">十分なデータがありません。</p>')+'</div></section>';
   h+='<section class="card">'+cardHead('cal','曜日ごとの支出')+'<div class="wk">'+wk+'</div></section>';
   return h;
