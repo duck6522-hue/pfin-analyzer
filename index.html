@@ -238,6 +238,16 @@ details.map summary{cursor:pointer;color:var(--ink2)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cw{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding-bottom:2px}
 .cell{aspect-ratio:1/1.05;border-radius:10px;padding:3px 4px;display:flex;flex-direction:column;justify-content:space-between;background:color-mix(in srgb,var(--exp) var(--l),var(--wash));min-width:0;overflow:hidden}
 .cell .dn{font-size:10.5px;font-weight:700;color:var(--ink2)}.cell .dv{font-size:10.5px;font-weight:900;text-align:right;color:var(--ink);white-space:nowrap}.cell.max{outline:2px solid var(--exp)}.cell.nx{background:transparent}
+.fab span{white-space:nowrap}
+.fab.mini{width:56px;padding:0;justify-content:center}.fab.mini span{display:none}
+.sclose{position:absolute;top:8px;right:10px;font-size:20px;color:var(--ink2)}
+button.cell{border:0;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.cell.sel{outline:2px solid var(--ink)}
+.dayd{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--wash)}
+.dayd h3{font-size:14px;font-weight:900;display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+.drow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.drow span{min-width:0;overflow-wrap:anywhere}.drow small{color:var(--muted);margin-left:6px;font-size:12px}.drow b{white-space:nowrap;font-variant-numeric:tabular-nums}
+button.rrow.chg{padding:0 6px 8px}
 #tip{position:fixed;z-index:40;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:12.5px;white-space:pre;max-width:260px}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}.rbar i{transition:width .3s}}
 @media (max-width:420px){.hv{font-size:34px}.tabs button{font-size:14px}}
@@ -257,12 +267,13 @@ details.map summary{cursor:pointer;color:var(--ink2)}
   </header>
   <main id="out"></main>
 </div>
-<button class="fab" id="fab" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>データを読み込む</button>
+<button class="fab" id="fab" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg><span>データを読み込む</span></button>
 
 <div class="scrim" id="scrim" hidden></div>
 
 <section class="sheet" id="sheetAdd" tabindex="-1" role="dialog" aria-label="データを読み込む" hidden>
   <div class="grab"></div>
+  <button class="iconbtn sclose" data-close type="button" aria-label="閉じる">✕</button>
   <h2>データを読み込む</h2>
   <section>
     <label class="drop" id="drop">
@@ -283,6 +294,7 @@ details.map summary{cursor:pointer;color:var(--ink2)}
 
 <section class="sheet" id="sheetSet" tabindex="-1" role="dialog" aria-label="設定" hidden>
   <div class="grab"></div>
+  <button class="iconbtn sclose" data-close type="button" aria-label="閉じる">✕</button>
   <h2>設定</h2>
   <div id="setBody"></div>
 </section>
@@ -597,7 +609,7 @@ function readFile(f){
   };
   rd.readAsArrayBuffer(f);
 }
-function setStatus(msg,warn){var s=$('#status');s.setAttribute('data-err',msg?'1':'');s.innerHTML=msg?'<span class="pill'+(warn?' sample':'')+'">'+esc(msg)+'</span>':''}
+function setStatus(msg,warn){var s=$('#status');if(msg&&warn&&openSheetId!=='sheetAdd')openSheet('sheetAdd');s.setAttribute('data-err',msg?'1':'');s.innerHTML=msg?'<span class="pill'+(warn?' sample':'')+'">'+esc(msg)+'</span>':''}
 
 /* ---------- mapping UI ---------- */
 function renderMap(){
@@ -869,9 +881,9 @@ function changeCard(A){
   var ups=df.filter(function(x){return x.d>=thr}).sort(function(a,b){return b.d-a.d}).slice(0,4),dns=df.filter(function(x){return x.d<=-thr}).sort(function(a,b){return a.d-b.d}).slice(0,3);
   if(!ups.length&&!dns.length)return '';
   var mx=Math.max.apply(null,ups.concat(dns).map(function(x){return Math.abs(x.d)})),tp=bt>0?(ct-bt)/bt*100:0;
-  var row=function(x){var up=x.d>0;return '<div class="crow"><span class="ar '+(up?'up':'dn')+'">'+(up?'▲':'▼')+'</span><span class="cn">'+esc(x.n)+'</span><span class="cd" style="color:var(--'+(up?'crit':'good')+')">'+(up?'+':'-')+yen(Math.abs(x.d))+'</span></div><div class="cbar"><i style="width:'+Math.max(3,Math.abs(x.d)/mx*100)+'%;background:var(--'+(up?'crit':'good')+')"></i></div><div class="cs">平均 '+yen(x.b)+' → '+ymLabel(cm).slice(5)+' '+yen(x.c)+'</div>'};
+  var row=function(x){var up=x.d>0;return '<button type="button" class="rrow chg" data-cat="'+esc(x.n)+'"><div class="crow"><span class="ar '+(up?'up':'dn')+'">'+(up?'▲':'▼')+'</span><span class="cn">'+esc(x.n)+'</span><span class="cd" style="color:var(--'+(up?'crit':'good')+')">'+(up?'+':'-')+yen(Math.abs(x.d))+'</span></div><div class="cbar"><i style="width:'+Math.max(3,Math.abs(x.d)/mx*100)+'%;background:var(--'+(up?'crit':'good')+')"></i></div><div class="cs">平均 '+yen(x.b)+' → '+ymLabel(cm).slice(5)+' '+yen(x.c)+'</div></button>'};
   return '<section class="card">'+cardHead('swap','いつもとの違い')+'<p class="sub2">'+ymLabel(cm)+'の支出は '+yen(ct)+'。直前'+n+'か月の平均（'+yen(bt)+'）より '+(tp>=0?'+':'')+tp.toFixed(1)+'% です。</p>'+
-    ups.map(row).join('')+dns.map(row).join('')+'</section>';
+    ups.map(row).join('')+dns.map(row).join('')+'<p class="foot" style="margin-top:10px">分類をタップすると、その分類の明細を見られます。</p></section>';
 }
 function outlookCard(A){
   if(modeOf()!=='month'||S.sel!==S.partial)return '';
@@ -891,17 +903,20 @@ function calendarCard(A){
   for(var i=0;i<first;i++)h+='<div class="cell nx"></div>';
   for(var d=1;d<=dim;d++){
     var v=day[d]||0,tip=mo+'月'+d+'日'+(v?'\n'+yen(v)+'\n'+items[d].sort(function(a,b){return a.amt-b.amt}).slice(0,3).map(function(t){return t.desc+' '+yen(-t.amt)}).join('\n'):'\n支出なし');
-    h+='<div class="cell'+(v>0&&v===mx?' max':'')+'" style="--l:'+(v?Math.round(14+v/mx*56):0)+'%" data-tip="'+esc(tip)+'"><span class="dn">'+d+'</span><span class="dv">'+(v?short(Math.round(v)):'')+'</span></div>';
+    h+='<button type="button" class="cell'+(v>0&&v===mx?' max':'')+(S.day===d?' sel':'')+'" style="--l:'+(v?Math.round(14+v/mx*56):0)+'%" data-day="'+d+'" aria-pressed="'+(S.day===d)+'" aria-label="'+esc(tip.replace(/\n/g,' '))+'"><span class="dn">'+d+'</span><span class="dv">'+(v?short(Math.round(v)):'')+'</span></button>';
   }
-  return '<section class="card">'+cardHead('cal','日ごとの支出')+'<p class="sub2">濃い日ほど支出が多い日です。枠が付いた日が最も多い日です。</p><div class="cal">'+h+'</div></section>';
+  var det='';
+  if(S.day){var li=(items[S.day]||[]).slice().sort(function(a,b){return a.amt-b.amt});
+    det='<div class="dayd"><h3><span>'+mo+'月'+S.day+'日</span><span>'+(li.length?'合計 '+yen(day[S.day]):'支出なし')+'</span></h3>'+li.map(function(t){return '<div class="drow"><span>'+esc(t.desc)+(t.cat!==t.desc?'<small>'+esc(t.cat)+'</small>':'')+'</span><b>'+yen(-t.amt)+'</b></div>'}).join('')+'</div>'}
+  return '<section class="card">'+cardHead('cal','日ごとの支出')+'<p class="sub2">濃い日ほど支出が多い日です。日付をタップすると、その日の明細が出ます。</p><div class="cal">'+h+'</div>'+det+'</section>';
 }
 function tabSum(A){
   var ins=insights(A).filter(function(x){return x.l!=='前月比'&&!/^貯蓄率は/.test(x.h)}).map(function(x){return '<div class="in"><span class="tag '+x.t+'">'+x.l+'</span><div><h3>'+esc(x.h)+'</h3><p>'+esc(x.b)+'</p></div></div>'}).join('');
   var wm=Math.max.apply(null,A.wk.concat([1])),WD=['日','月','火','水','木','金','土'];
   var wk=A.wk.map(function(v,i){return '<div data-tip="'+WD[i]+'曜 '+yen(v)+'"><span>'+short(Math.round(v))+'</span><i style="height:'+Math.max(3,v/wm*100)+'px"></i><b>'+WD[i]+'</b></div>'}).join('');
   var h='';
-  if(S.sample)h+='<div class="card hint"><strong>いまはサンプルデータを表示しています</strong><span>手取り月30万円（ボーナスは夏冬1か月分ずつ）で一人暮らしをしている人を想定した例です。CSV・PDF・メモを読み込むと、自分のデータに置き換わります。</span><button class="btn" id="pickFile" type="button">データを読み込む</button></div>';
-  h+=heroSum(A)+periodUI()+metaUI();
+  if(S.sample)h+='<div class="card hint"><strong>サンプルデータを表示中</strong><span>手取り月30万円・一人暮らしの例です。自分のデータを読み込むと置き換わります。</span><button class="btn" id="pickFile" type="button">データを読み込む</button></div>';
+  h=heroSum(A)+h;
   h+=outlookCard(A)+healthCard(A)+flowCard(A)+changeCard(A);
   h+='<section class="card">'+cardHead('bars','月ごとの収入と支出')+'<div class="legend"><span><i class="sw" style="background:var(--inc)"></i>収入</span><span><i class="sw" style="background:var(--exp)"></i>支出</span><span>棒をタップすると、その月だけを分析します</span></div>'+monthChart(A)+'</section>';
   h+=calendarCard(A);
@@ -915,9 +930,8 @@ function tabCat(A){
   var items=top.map(function(c){return{n:c.n,v:c.v,st:catStyle(c.n)}});
   if(rv>0)items.push({n:'その他 '+rest.length+'分類',v:rv,st:catStyle('')});
   var h='';
-  if(!cl.length||total<=0)return '<div class="card empty">この期間の支出はありません。</div>'+periodUI()+metaUI();
+  if(!cl.length||total<=0)return '<div class="card empty">この期間の支出はありません。</div>';
   h+='<div class="hero"><div class="hrow"><div><div class="hl">'+selLabel()+'の支出</div><div class="hv">'+yenN(total)+'<small>円</small></div><div class="hs">最大は「'+esc(cl[0].n)+'」 '+Math.round(cl[0].v/total*100)+'%・'+cl.length+'分類</div></div><span class="hicon">'+ic('pie',48)+'</span></div>'+'</div>';
-  h+=periodUI()+metaUI();
   h+='<section class="card">'+cardHead('pie','分類別の割合')+donut(items,total)+'<p class="foot" style="text-align:center;margin-top:10px">リングをタップすると詳細が見られます</p></section>';
   var rows=(S.catAll?cl:cl.slice(0,8)),mx=cl[0].v;
   h+='<section class="card">'+cardHead('bars','分類別ランキング')+'<div class="rank">'+rows.map(function(c,i){
@@ -927,7 +941,7 @@ function tabCat(A){
   return h;
 }
 function tabTx(A){
-  var h=periodUI()+metaUI();
+  var h='';
   h+='<label class="search">'+ic('search',22)+'<input id="q" type="search" placeholder="メモ・分類で検索" aria-label="明細を検索" value="'+esc(S.q)+'"></label>';
   h+='<div class="pills" role="group" aria-label="分類">'+'<button type="button" class="pillb" data-cat="" aria-pressed="'+(!S.cat)+'">すべて</button>'+
     S.pillCats.map(function(c){return '<button type="button" class="pillb" data-cat="'+esc(c)+'" aria-pressed="'+(S.cat===c)+'" style="'+catStyle(c)+'"><i class="dot"></i>'+esc(c)+'</button>'}).join('')+'</div>';
@@ -949,7 +963,8 @@ function render(){
   var A=analyze();
   var tipHide=$('#tip');if(tipHide)tipHide.hidden=true;
   var keepQ=document.activeElement&&document.activeElement.id==='q';
-  out.innerHTML=S.tab==='cat'?tabCat(A):S.tab==='tx'?tabTx(A):tabSum(A);
+  if(S.dayFor!==S.sel){S.day=null;S.dayFor=S.sel}
+  out.innerHTML=periodUI()+(S.tab==='cat'?tabCat(A):S.tab==='tx'?tabTx(A):tabSum(A))+metaUI();
   var infoHtml=(S.sample?'<span class="pill sample">サンプルデータ</span>':'<span class="pill">'+esc((S.raw&&S.raw.label)||S.info.label||'')+'</span>')+'<span>'+S.info.n+' 件を集計</span>'+(S.info.excluded?'<span>・振替などを除外 '+S.info.excluded+' 件</span>':'')+(S.info.bad?'<span>・読み取れない行 '+S.info.bad+' 件</span>':'');
   if(!$('#status').getAttribute('data-err'))$('#status').innerHTML=infoHtml;
   if(S.tab==='tx'){renderList();if(keepQ){var q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
@@ -980,11 +995,17 @@ function openSheet(id){
   closeSheets();var el=$('#'+id);if(!el)return;
   if(id==='sheetSet')renderSettings();
   el.hidden=false;$('#scrim').hidden=false;document.body.style.overflow='hidden';openSheetId=id;el.scrollTop=0;el.focus();
+  try{history.pushState({sheet:id},'')}catch(e){}
 }
-function closeSheets(){
+// 戻る操作（スワイプやブラウザの戻る）でシートを閉じられるよう、履歴に1件積んでおく
+var backing=false;
+function closeSheets(fromPop){
   ['sheetAdd','sheetSet'].forEach(function(i){var e=$('#'+i);if(e)e.hidden=true});
   var s=$('#scrim');if(s)s.hidden=true;document.body.style.overflow='';openSheetId=null;
+  if(fromPop){backing=false;return}
+  if(!backing&&history.state&&history.state.sheet){backing=true;try{history.back()}catch(e){backing=false}}
 }
+window.addEventListener('popstate',function(){closeSheets(true)});
 function renderSettings(){
   var dark=isDark();
   $('#setBody').innerHTML=
@@ -1055,14 +1076,18 @@ function sampleCSV(){
 /* ---------- events ---------- */
 /* ---------- events ---------- */
 var tip=$('#tip');
-document.addEventListener('pointermove',function(e){
+function showTip(e){
   var t=e.target.closest&&e.target.closest('[data-tip]');
   if(!t){tip.hidden=true;return}
   tip.textContent=t.getAttribute('data-tip');tip.hidden=false;
   var x=e.clientX+14,y=e.clientY+14,w=tip.offsetWidth,h=tip.offsetHeight;
   if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;
   tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px';
-});
+}
+document.addEventListener('pointermove',showTip);document.addEventListener('pointerdown',showTip);
+window.addEventListener('scroll',function(){tip.hidden=true;$('#fab').classList.toggle('mini',window.scrollY>120)},{passive:true});
+document.addEventListener('dragover',function(e){e.preventDefault()});
+document.addEventListener('drop',function(e){e.preventDefault();var f=e.dataTransfer&&e.dataTransfer.files[0];if(f&&!(e.target.closest&&e.target.closest('#drop')))readFile(f)});
 function stepMonth(d){
   var ms=monthsOf(S.tx),i=ms.indexOf(S.sel),j=i+d;
   if(i>=0&&j>=0&&j<ms.length){S.sel=ms[j];S.lim=20;render()}
@@ -1078,8 +1103,10 @@ document.addEventListener('click',function(e){
   var t=e.target.closest?e.target:e.target.parentNode;
   var x;
   if(x=t.closest('[data-tab]')){S.tab=x.getAttribute('data-tab');window.scrollTo(0,0);render();return}
+  if(t.closest('[data-close]')){closeSheets();return}
+  if(x=t.closest('[data-day]')){var dd=+x.getAttribute('data-day');S.day=S.day===dd?null:dd;render();return}
   if(x=t.closest('[data-mode]')){setMode(x.getAttribute('data-mode'));return}
-  if(x=t.closest('[data-ym]')){var m=x.getAttribute('data-ym');S.sel=S.sel===m?'all':m;S.lim=20;render();return}
+  if(x=t.closest('[data-ym]')){var m=x.getAttribute('data-ym');S.sel=m;S.lim=20;render();return}
   if(x=t.closest('[data-di]')){
     var c=$('#dcenter'),i=x.getAttribute('data-di'),on=c.getAttribute('data-on')===i;
     document.querySelectorAll('[data-di]').forEach(function(el){el.style.opacity=(!on&&el!==x)?'.35':'1'});
@@ -1123,6 +1150,7 @@ drop.addEventListener('drop',function(e){var f=e.dataTransfer.files[0];if(f)read
 $('#memoGo').addEventListener('click',function(){loadMemo($('#memo').value)});
 $('#sampleGo').addEventListener('click',function(){loadCSVText(sampleCSV(),'サンプル',true);closeSheets()});
 
+try{if(history.state&&history.state.sheet)history.replaceState(null,'')}catch(e){}
 if(!restore())loadCSVText(sampleCSV(),'サンプル',true);
 })();
 </script>
