@@ -252,6 +252,10 @@ button.rrow.chg{padding:0 6px 8px}
 .shot-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 2px 0}
 .shot-h b{font-size:20px;font-weight:900;letter-spacing:-.5px}.shot-h span{font-size:12.5px;color:var(--muted);text-align:right}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
+.shotopt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 4px}
+.shotopt label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted);min-width:0}
+.shotopt .setrow{grid-column:1/-1;padding:4px 0;color:var(--ink);font-size:15px}
+.shotwrap{position:relative}.shotwrap.busy img{opacity:.35}.shotwrap.busy::after{content:"作成中…";position:absolute;top:40px;left:0;right:0;text-align:center;font-weight:800;color:var(--ink2)}
 .shotimg{display:block;width:100%;border-radius:14px;border:1px solid var(--line);margin:4px 0 14px;background:var(--surface)}
 #tip{position:fixed;z-index:40;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:12.5px;white-space:pre;max-width:260px}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}.rbar i{transition:width .3s}}
@@ -307,9 +311,14 @@ button.rrow.chg{padding:0 6px 8px}
   <div class="grab"></div>
   <button class="iconbtn sclose" data-close type="button" aria-label="閉じる">✕</button>
   <h2>画像で保存</h2>
-  <p class="note">画像を長押しすると、写真に保存できます。PC では下のボタンで保存できます。</p>
-  <img id="shotImg" class="shotimg" alt="この画面の画像">
-  <div class="row"><a class="btn" id="shotDl" href="#" download="kakei.png">画像を保存</a><button class="btn sub" id="shotShare" type="button" hidden>共有する</button></div>
+  <div class="shotopt">
+    <label for="shotRange">写す範囲<select id="shotRange"></select></label>
+    <label for="shotTheme">画像の色<select id="shotTheme"><option value="keep">いまの表示のまま</option><option value="light">ライト</option><option value="dark">ダーク</option></select></label>
+    <label class="setrow"><span>金額を隠す<small>割合（%）は残して、金額だけ ●●● にします。人に見せるとき用です。</small></span><input type="checkbox" class="sw2" id="shotMask" role="switch"></label>
+  </div>
+  <div class="shotwrap" id="shotWrap"><img id="shotImg" class="shotimg" alt="この画面の画像"></div>
+  <div class="row"><a class="btn" id="shotDl" href="#" download="kakei.png">画像を保存</a><button class="btn sub" id="shotShare" type="button" hidden>共有する</button><button class="btn sub" id="shotCopy" type="button" hidden>コピー</button></div>
+  <p class="note" style="margin-top:10px">携帯では、画像を長押しして写真に保存することもできます。</p>
 </section>
 <div class="toast" id="toast" role="status" hidden></div>
 <div id="tip" hidden></div>
@@ -1011,29 +1020,78 @@ function shotName(){
   var tab={sum:'サマリー',cat:'分類',tx:'明細'}[S.tab],d=new Date();
   return {tab:tab,stamp:d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate(),file:'kakei-'+S.tab+'-'+(S.sel==='all'?'all':S.sel==='r3'?'3m':S.sel)+'.png'};
 }
-function takeShot(){
-  if(shooting)return;
-  if(!window.htmlToImage){toast('画像を作れませんでした。ページを読み込み直してください。',3000);return}
-  shooting=true;toast('画像を作成中…');
-  var out=$('#out'),nm=shotName(),bg=getComputedStyle(document.body).backgroundColor;
+var SH={range:'all',theme:'keep',mask:false},shotParts=[];
+// 写せる範囲: 画面全体のほか、いちばん上のまとめとカード1枚ずつ
+function shotTargets(){
+  var out=$('#out'),list=[];
+  Array.prototype.forEach.call(out.children,function(el){
+    if(el.classList.contains('hero'))list.push({el:el,n:'いちばん上のまとめ'});
+    else if(el.tagName==='SECTION'&&el.classList.contains('card')){var h=el.querySelector('h2');if(h)list.push({el:el,n:h.textContent})}
+  });
+  return list;
+}
+// 金額だけを ●●● に置き換える（あとで元に戻す）
+var MASK_SEL='.hv,.tv,.dv,.wk span,svg text,.dcenter b,.ol b';
+function maskMoney(root){
+  var saved=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
+  while(n=w.nextNode()){
+    var v=n.nodeValue,nv=v;
+    if(/円|万/.test(v))nv=v.replace(/[+\-]?\d[\d,]*(\.\d+)?(?=\s*(円|万))/g,'●●●');
+    else if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest(MASK_SEL)&&!/[%月年日曜]/.test(v)&&!/^\s*\d{4}\s*$/.test(v))nv=v.replace(/[+\-]?\d[\d,]*(\.\d+)?/g,'●●●');
+    if(nv!==v){saved.push([n,v]);n.nodeValue=nv}
+  }
+  return function(){saved.forEach(function(x){x[0].nodeValue=x[1]})};
+}
+function makeShot(){
+  var out=$('#out'),nm=shotName(),parts=shotParts,target=SH.range==='all'?null:(parts[+SH.range]||{}).el;
+  if(SH.range!=='all'&&!target){SH.range='all';target=null}
+  var keepM=TH.m;
+  if(SH.theme!=='keep'){TH.m=SH.theme;applyTheme()}
+  var bg=getComputedStyle(document.body).backgroundColor;
   // 撮るときだけ、見出し（アプリ名・タブ・期間・日付）を上に足し、操作用の部品は写さない
   var head=document.createElement('div');head.className='shot-h';
   head.innerHTML='<b>家計アナライザ</b><span>'+esc(nm.tab)+'・'+esc(selLabel())+'<br>'+nm.stamp+' 作成'+(S.sample?'（サンプル）':'')+'</span>';
   out.insertBefore(head,out.firstChild);
-  var skip=function(n){return !(n.classList&&(n.classList.contains('seg')||n.classList.contains('step')||n.classList.contains('hint')||n.id==='more'||(n.tagName==='LABEL'&&n.parentNode&&n.parentNode.classList&&n.parentNode.classList.contains('meta'))))};
-  var w=out.offsetWidth,h=out.offsetHeight+16,pr=Math.min(3,Math.max(2,window.devicePixelRatio||2),Math.sqrt(16e6/(w*h)));
+  var unmask=SH.mask?maskMoney(out):function(){};
+  var skip=function(n){
+    if(n.parentNode===out&&n!==head&&target&&n!==target)return false;
+    return !(n.classList&&(n.classList.contains('seg')||n.classList.contains('step')||n.classList.contains('hint')||n.id==='more'||(n.tagName==='LABEL'&&n.parentNode&&n.parentNode.classList&&n.parentNode.classList.contains('meta'))));
+  };
+  var w=out.offsetWidth,h=(target?target.offsetHeight+head.offsetHeight+60:out.offsetHeight+16),pr=Math.min(3,Math.max(2,window.devicePixelRatio||2),Math.sqrt(16e6/(w*h)));
   var opt={pixelRatio:pr,backgroundColor:bg,filter:skip,style:{margin:'0',paddingBottom:'16px'}};
-  var done=function(){if(head.parentNode)head.parentNode.removeChild(head);shooting=false};
-  htmlToImage.toBlob(out,opt).catch(function(){opt.skipFonts=true;return htmlToImage.toBlob(out,opt)})
-  .then(function(blob){
-    done();if(!blob)throw new Error('empty');toast('');
+  if(target)opt.height=14+head.offsetHeight+14+target.offsetHeight+18;
+  var restore=function(){unmask();if(head.parentNode)head.parentNode.removeChild(head);if(SH.theme!=='keep'){TH.m=keepM;applyTheme()}};
+  var file=nm.file.replace('.png',(target?'-'+(+SH.range+1):'')+(SH.mask?'-masked':'')+'.png');
+  return htmlToImage.toBlob(out,opt).catch(function(){opt.skipFonts=true;return htmlToImage.toBlob(out,opt)})
+  .then(function(blob){restore();if(!blob)throw new Error('empty');
     if(shotUrl)URL.revokeObjectURL(shotUrl);
     shotUrl=URL.createObjectURL(blob);
-    try{shotFile=new File([blob],nm.file,{type:'image/png'})}catch(e){shotFile=null}
-    $('#shotImg').src=shotUrl;var dl=$('#shotDl');dl.href=shotUrl;dl.setAttribute('download',nm.file);
+    try{shotFile=new File([blob],file,{type:'image/png'})}catch(e){shotFile=null}
+    shotFile&&(shotFile.blob=blob);
+    $('#shotImg').src=shotUrl;var dl=$('#shotDl');dl.href=shotUrl;dl.setAttribute('download',file);
     $('#shotShare').hidden=!(shotFile&&navigator.canShare&&navigator.canShare({files:[shotFile]}));
-    openSheet('sheetShot');
-  }).catch(function(){done();toast('画像を作れませんでした。もう一度お試しください。',3500)});
+    $('#shotCopy').hidden=!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
+  },function(err){restore();throw err});
+}
+function takeShot(){
+  if(shooting)return;
+  if(!window.htmlToImage){toast('画像を作れませんでした。ページを読み込み直してください。',3000);return}
+  shooting=true;toast('画像を作成中…');
+  SH.range='all';shotParts=shotTargets();
+  $('#shotRange').innerHTML='<option value="all">画面全体</option>'+shotParts.map(function(x,i){return '<option value="'+i+'">'+esc(x.n)+'</option>'}).join('');
+  $('#shotTheme').value=SH.theme;$('#shotMask').checked=SH.mask;
+  makeShot().then(function(){shooting=false;toast('');openSheet('sheetShot')},function(){shooting=false;toast('画像を作れませんでした。もう一度お試しください。',3500)});
+}
+var shotAgain=false;
+function remakeShot(){
+  if(shooting){shotAgain=true;return}  // 作成中に設定が変わったら、終わってからもう一度作る
+  shooting=true;shotAgain=false;$('#shotWrap').classList.add('busy');
+  var fin=function(ok){shooting=false;if(shotAgain){remakeShot();return}$('#shotWrap').classList.remove('busy');if(!ok)toast('画像を作れませんでした。',3000)};
+  makeShot().then(function(){fin(true)},function(){fin(false)});
+}
+function copyShot(){
+  if(!shotFile||!shotFile.blob)return;
+  navigator.clipboard.write([new ClipboardItem({'image/png':shotFile.blob})]).then(function(){toast('画像をコピーしました',2000)},function(){toast('コピーできませんでした。保存ボタンをお使いください。',3000)});
 }
 function shareShot(){
   if(!shotFile||!navigator.share)return;
@@ -1178,6 +1236,7 @@ document.addEventListener('click',function(e){
   else if(id==='btnSettings')openSheet('sheetSet');
   else if(id==='btnShot')takeShot();
   else if(id==='shotShare')shareShot();
+  else if(id==='shotCopy')copyShot();
   else if(id==='forget')forget();
   else if(t.id==='scrim')closeSheets();
 });
@@ -1192,6 +1251,9 @@ document.addEventListener('change',function(e){
   else if(id==='fut'){S.future=e.target.checked;applyFuture();save();render()}
   else if(id==='kind'){S.kind=e.target.value;S.lim=20;renderList()}
   else if(id==='sort'){S.sort=e.target.value;renderList()}
+  else if(id==='shotRange'){SH.range=e.target.value;remakeShot()}
+  else if(id==='shotTheme'){SH.theme=e.target.value;remakeShot()}
+  else if(id==='shotMask'){SH.mask=e.target.checked;remakeShot()}
   else if(id==='darkSw'){TH.m=e.target.checked?'dark':'light';afterTheme()}
   else if(e.target.dataset&&e.target.dataset.role){S.map[e.target.dataset.role]=+e.target.value;buildTx();save();render()}
 });
