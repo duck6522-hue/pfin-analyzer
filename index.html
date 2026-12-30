@@ -80,7 +80,7 @@ main>*{margin-left:max(16px,env(safe-area-inset-left,0px));margin-right:max(16px
 .strip small{flex:1 1 100%;font-size:11.5px;font-weight:400;opacity:.85}
 
 /* segmented + stepper */
-.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--muted);border-radius:99px;overflow:hidden}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--muted);border-radius:99px;overflow:hidden}
 .seg button{background:none;border:0;padding:10px 4px;font-weight:800;font-size:13.5px;border-left:1px solid var(--muted)}
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--p) 16%,transparent);color:var(--ink)}
@@ -260,6 +260,47 @@ button.rrow.chg{padding:0 6px 8px}
 #tip{position:fixed;z-index:40;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:12.5px;white-space:pre;max-width:260px}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}.rbar i{transition:width .3s}}
 @media (max-width:420px){.hv{font-size:34px}.tabs button{font-size:14px}}
+/* 推移・レポート */
+.tabs button{padding-left:2px;padding-right:2px}
+.seg.sm2 button{padding:8px 4px;font-size:13px}
+.trendctl{display:flex;flex-direction:column;gap:8px}
+table.yt,table.hm{border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums;width:100%;margin-top:10px}
+.yt th,.yt td,.hm th,.hm td{padding:7px 8px;text-align:right;white-space:nowrap}
+.yt thead th,.hm thead th{font-size:12px;color:var(--muted);font-weight:800;border-bottom:1px solid var(--line);vertical-align:bottom;line-height:1.3}
+.yt thead th small{display:block;font-weight:700;font-size:10.5px}
+.yt tbody th,.hm tbody th{text-align:left;font-weight:800;color:var(--ink2);position:sticky;left:0;background:var(--surface);z-index:1}
+.yt tbody td{font-weight:800}
+.yt tbody tr+tr th,.yt tbody tr+tr td{border-top:1px solid var(--line)}
+.yt tr.bal td{font-weight:900}
+.hm td{font-weight:800;background:color-mix(in srgb,var(--exp) var(--l),transparent);border:2px solid var(--surface);border-radius:8px;min-width:58px}
+.hm-inc td{background:color-mix(in srgb,var(--inc) var(--l),transparent)}
+.hm-sav td{background:color-mix(in srgb,var(--p) var(--l),transparent)}
+.hm td.dd{background:none;font-size:12px;min-width:64px}
+.hm .gotx,.hm .oth{display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;font-weight:800;color:var(--ink);max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.hm .oth{color:var(--muted)}
+.cmpsel{display:flex;gap:8px;align-items:center}.cmpsel select{flex:1;min-width:0}.cmpsel span{font-weight:900;color:var(--muted)}
+.cmpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}
+.cmpS{background:var(--wash);border-radius:14px;padding:10px;display:flex;flex-direction:column;min-width:0}
+.cmpS small{font-size:11.5px;font-weight:800;color:var(--muted)}.cmpS b{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}.cmpS span{font-size:11.5px;font-weight:800;overflow-wrap:anywhere}
+h3.cmph{font-size:13px;font-weight:900;color:var(--ink2);margin:14px 0 -6px}
+.rh{display:flex;align-items:center;gap:18px}
+.gauge{position:relative;width:118px;flex:none}.gauge svg{width:100%;height:auto}
+.gauge div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
+.gauge b{font-size:38px;font-weight:900;letter-spacing:-1px}.gauge small{font-size:11px;font-weight:700;opacity:.85}
+.rt{min-width:0}.rt b{display:block;font-size:21px;font-weight:900;line-height:1.35;margin-top:6px}.rt p{font-size:13px;opacity:.9;margin-top:4px}
+.grade{display:inline-block;background:rgba(255,255,255,.22);border-radius:99px;padding:2px 12px;font-size:12.5px;font-weight:900}
+.sum1{font-size:14.5px;line-height:1.85}
+svg.radar{width:min(100%,380px);height:auto;margin:0 auto}
+.axl{display:flex;flex-direction:column;margin-top:6px}
+.axl div{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 0;border-top:1px solid var(--line)}
+.axl b{font-weight:800}.axl span{font-weight:900;font-variant-numeric:tabular-nums}.axl small{grid-column:1/-1;color:var(--muted);font-size:12px}
+.pt{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:12px;border-radius:14px;background:var(--wash)}.pt+.pt{margin-top:8px}
+.pt i{font-style:normal;font-weight:900;font-size:16px;line-height:1.4}.pt.g i{color:var(--good)}.pt.b i{color:var(--warn)}
+.pt h3{font-size:14.5px;font-weight:800}.pt p{color:var(--ink2);font-size:13px}
+.fbar.pj{height:14px}.pjl{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:13px;color:var(--ink2)}.pjl b{color:var(--ink);font-variant-numeric:tabular-nums}
+details.aipv{margin-top:10px;font-size:13px}details.aipv summary{cursor:pointer;color:var(--ink2)}
+details.aipv textarea{margin-top:8px;min-height:220px;font-size:12.5px;line-height:1.6}
+@media (max-width:420px){.tabs button{font-size:13px}.cmpS b{font-size:15px}.gauge{width:100px}.gauge b{font-size:32px}.rt b{font-size:18px}}
 </style>
 </head>
 <body>
@@ -270,7 +311,9 @@ button.rrow.chg{padding:0 6px 8px}
     </div>
     <nav class="tabs" role="tablist" aria-label="表示の切り替え">
       <button role="tab" type="button" data-tab="sum">サマリー</button>
+      <button role="tab" type="button" data-tab="rep">レポート</button>
       <button role="tab" type="button" data-tab="cat">分類</button>
+      <button role="tab" type="button" data-tab="trend">推移</button>
       <button role="tab" type="button" data-tab="tx">明細</button>
     </nav>
   </header>
@@ -504,7 +547,7 @@ var SAVE_RE=/(?<!非)(貯金|貯蓄)|積立|つみたて|NISA|iDeCo|投資信託
 var KEY='pfin-analyzer:v1';
 var FIXED_RE=/住居|家賃|光熱|通信|保険|サブスク|ローン/;
 function isFixedTx(t){return S.hasFix?!!t.fixed:FIXED_RE.test(t.cat)}
-var S={hasFix:false,partial:null,tab:'sum',last3:[],catOrder:[],catIdx:{},pillCats:[],cat:null,catAll:false,q:'',kind:'exp',sort:'big',lim:20,saved:false,future:false,futureN:0,allTx:[],raw:null,map:{},tx:[],info:{},sel:'all',sample:false};
+var S={hasFix:false,partial:null,tab:'sum',last3:[],catOrder:[],catIdx:{},pillCats:[],cat:null,catAll:false,q:'',kind:'exp',sort:'big',lim:20,saved:false,future:false,futureN:0,allTx:[],raw:null,map:{},tx:[],info:{},sel:'all',sample:false,tu:'year',ta:'avg',hk:'exp',cmpA:null,cmpB:null,aiRound:false};
 
 function buildTx(){
   var h=S.raw.header,rows=S.raw.rows,m=S.map,tx=[],skipped=0,excluded=0,bad=0;
@@ -542,7 +585,7 @@ function applyFuture(){
   S.futureN=S.allTx.filter(function(t){return t.d>now}).length;
   S.tx=S.future?S.allTx:S.allTx.filter(function(t){return t.d<=now});
   S.info.n=S.tx.length;
-  if(/^\d{4}-\d{2}$/.test(S.sel)&&!S.tx.some(function(t){return t.ym===S.sel}))S.sel=defaultSel();
+  if((/^\d{4}-\d{2}$/.test(S.sel)||isYearSel(S.sel))&&!S.tx.some(function(t){return inSelYm(t.ym)}))S.sel=defaultSel();
   // 今日までの実績で判定する: 最新の月が途中までなら「途中の月」、直近3か月は完了した月だけで数える
   var act=S.allTx.filter(function(t){return t.d<=now});if(!act.length)act=S.allTx;
   var am=monthsOf(act),lastM=am[am.length-1],maxD=0;
@@ -560,7 +603,10 @@ function defaultSel(){
   act.forEach(function(t){if(t.ym===last&&t.d.getDate()>maxD)maxD=t.d.getDate()});
   return (maxD<20&&ms.length>=2)?ms[ms.length-2]:last;
 }
-function selMatch(t){return S.sel==='all'||(S.sel==='r3'?S.last3.indexOf(t.ym)>=0:t.ym===S.sel)}
+function isYearSel(s){return /^y\d{4}$/.test(s)}
+function yearsOf(tx){var s={};tx.forEach(function(t){s[t.ym.slice(0,4)]=1});return Object.keys(s).sort()}
+function inSelYm(m){var s=S.sel;return s==='all'||(s==='r3'?S.last3.indexOf(m)>=0:isYearSel(s)?m.slice(0,4)===s.slice(1):s===m)}
+function selMatch(t){return inSelYm(t.ym)}
 function loadCSVText(text,label,isSample){
   var rows=parseCSV(text.replace(/^﻿/,''));
   if(rows.length<2){setStatus('データが見つかりませんでした。ヘッダー行と明細行のある CSV を選んでください。',true);return}
@@ -799,15 +845,19 @@ function catStyle(n){
 }
 
 /* ---------- period ---------- */
-function modeOf(){return S.sel==='all'?'all':S.sel==='r3'?'r3':'month'}
-function selLabel(){return S.sel==='all'?'全期間':S.sel==='r3'?'直近3か月':ymLabel(S.sel)}
+function modeOf(){return S.sel==='all'?'all':S.sel==='r3'?'r3':isYearSel(S.sel)?'year':'month'}
+function selLabel(){return S.sel==='all'?'全期間':S.sel==='r3'?'直近3か月':isYearSel(S.sel)?S.sel.slice(1)+'年':ymLabel(S.sel)}
 function periodUI(){
   var md=modeOf(),ms=monthsOf(S.tx),h='<div class="seg" role="group" aria-label="期間">'+
-    [['month','月ごと'],['r3','直近3か月'],['all','全期間']].map(function(x){return '<button type="button" data-mode="'+x[0]+'" aria-pressed="'+(md===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>';
+    [['month','月ごと'],['year','年ごと'],['r3','直近3か月'],['all','全期間']].map(function(x){return '<button type="button" data-mode="'+x[0]+'" aria-pressed="'+(md===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>';
   if(md==='month'){
     var i=ms.indexOf(S.sel);
     h+='<div class="step"><button class="ib" id="prev" type="button" aria-label="前の月"'+(i<=0?' disabled':'')+'>‹</button><select id="period" aria-label="月を選ぶ">'+
       ms.map(function(m){return '<option value="'+m+'"'+(S.sel===m?' selected':'')+'>'+ymLabel(m)+'</option>'}).join('')+'</select><button class="ib" id="next" type="button" aria-label="次の月"'+(i>=ms.length-1?' disabled':'')+'>›</button></div>';
+  }else if(md==='year'){
+    var ys=yearsOf(S.tx),j=ys.indexOf(S.sel.slice(1));
+    h+='<div class="step"><button class="ib" id="prev" type="button" aria-label="前の年"'+(j<=0?' disabled':'')+'>‹</button><select id="period" aria-label="年を選ぶ">'+
+      ys.map(function(y){var n=monthsOf(S.tx.filter(function(t){return t.ym.slice(0,4)===y})).length;return '<option value="y'+y+'"'+(S.sel==='y'+y?' selected':'')+'>'+y+'年'+(n<12?'（'+n+'か月分）':'')+'</option>'}).join('')+'</select><button class="ib" id="next" type="button" aria-label="次の年"'+(j>=ys.length-1?' disabled':'')+'>›</button></div>';
   }
   return h;
 }
@@ -833,7 +883,7 @@ function monthChart(A){
     g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end">'+short(Math.round(v))+'</text>';}
   var cmL=A.months.filter(function(m){return m!==S.partial}),avgE=cmL.length?sum(cmL,function(m){return A.by[m].exp})/cmL.length:0;
   if(avgE>0)g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+sy(avgE)+'" y2="'+sy(avgE)+'" stroke="var(--exp)" stroke-width="1.5" stroke-dasharray="5 4" opacity=".8"/><text x="'+(W-pr)+'" y="'+(sy(avgE)-5)+'" text-anchor="end" style="fill:var(--exp);font-weight:700">支出の平均 '+short(Math.round(avgE))+'</text>';
-  var inSel=function(m){return S.sel==='all'||(S.sel==='r3'?S.last3.indexOf(m)>=0:S.sel===m)};
+  var inSel=inSelYm;
   A.months.forEach(function(m,i){
     var x0=pl+i*slot+(slot-52)/2,b=A.by[m],dim=!inSel(m);
     var tip=ymLabel(m)+'\n収入 '+yen(b.inc)+'\n支出 '+yen(b.exp)+'\n収支 '+yen(b.inc-b.exp);
@@ -863,8 +913,9 @@ function donut(items,total){
 /* ---------- tabs ---------- */
 function heroSum(A){
   var bal=A.I-A.E,rate=A.I>0?bal/A.I*100:null,md=modeOf();
-  var sub=md==='month'?(A.pm?'前月 '+yen(A.by[A.pm].exp):''):'月平均 '+yen(A.avg.E)+(S.partial&&md==='all'?'（途中の月を除く）':'');
-  var isub=md==='month'?(A.pm?'前月 '+yen(A.by[A.pm].inc):''):'月平均 '+yen(A.avg.I);
+  var py=md==='year'?mstat(monthsOf(S.tx).filter(function(m){return m.slice(0,4)===String(+S.sel.slice(1)-1)&&m!==S.partial})):null;if(py&&!py.n)py=null;
+  var sub=md==='month'?(A.pm?'前月 '+yen(A.by[A.pm].exp):''):'月平均 '+yen(A.avg.E)+(py?'（前年 '+yen(py.exp)+'）':'')+(S.partial&&md==='all'?'（途中の月を除く）':'');
+  var isub=md==='month'?(A.pm?'前月 '+yen(A.by[A.pm].inc):''):'月平均 '+yen(A.avg.I)+(py?'（前年 '+yen(py.inc)+'）':'');
   return '<div class="hero"><div class="hrow"><div><div class="hl">'+selLabel()+'の支出</div><div class="hv">'+yenN(A.E)+'<small>円</small></div><div class="hs">'+esc(sub)+'</div></div><span class="hicon">'+ic('trend',48)+'</span></div>'+
     '<div class="tiles"><div class="tile"><div class="tl">'+ic('cal',16)+'収入</div><div class="tv">'+yenN(A.I)+'<small>円</small></div><div class="ts">'+esc(isub)+'</div></div>'+
     '<div class="tile"><div class="tl">'+ic('wallet',16)+'収支</div><div class="tv">'+(bal<0?'-':'')+yenN(bal)+'<small>円</small></div><div class="ts">'+(bal>=0?'黒字':'赤字')+'</div></div></div>'+
@@ -971,7 +1022,7 @@ function tabTx(A){
     S.pillCats.map(function(c){return '<button type="button" class="pillb" data-cat="'+esc(c)+'" aria-pressed="'+(S.cat===c)+'" style="'+catStyle(c)+'"><i class="dot"></i>'+esc(c)+'</button>'}).join('')+'</div>';
   if(S.cat){
     var cv=A.months.map(function(m){return sum(S.tx.filter(function(t){return t.cat===S.cat&&t.ym===m&&t.amt<0}),function(t){return -t.amt})}),cmx=Math.max.apply(null,cv.concat([1]));
-    var onM=function(m){return S.sel==='all'||(S.sel==='r3'?S.last3.indexOf(m)>=0:S.sel===m)};
+    var onM=inSelYm;
     h+='<section class="card" style="'+catStyle(S.cat)+'">'+cardHead('bars','「'+esc(S.cat)+'」の月別','<button class="btn sub sm" id="clearCat" type="button">解除</button>')+'<div class="mini">'+
       A.months.map(function(m,i){return '<div'+(onM(m)?' class="on"':'')+' data-tip="'+ymLabel(m)+'\n'+yen(cv[i])+'"><i style="height:'+Math.max(2,cv[i]/cmx*70)+'px"></i><b>'+(+m.slice(5))+'月</b></div>'}).join('')+'</div></section>';
   }
@@ -988,10 +1039,11 @@ function render(){
   var tipHide=$('#tip');if(tipHide)tipHide.hidden=true;
   var keepQ=document.activeElement&&document.activeElement.id==='q';
   if(S.dayFor!==S.sel){S.day=null;S.dayFor=S.sel}
-  out.innerHTML=periodUI()+(S.tab==='cat'?tabCat(A):S.tab==='tx'?tabTx(A):tabSum(A))+metaUI();
+  out.innerHTML=(S.tab==='trend'?tabTrend():periodUI()+(S.tab==='cat'?tabCat(A):S.tab==='tx'?tabTx(A):S.tab==='rep'?tabRep(A):tabSum(A)))+metaUI();
   var infoHtml=(S.sample?'<span class="pill sample">サンプルデータ</span>':'<span class="pill">'+esc((S.raw&&S.raw.label)||S.info.label||'')+'</span>')+'<span>'+S.info.n+' 件を集計</span>'+(S.info.excluded?'<span>・振替などを除外 '+S.info.excluded+' 件</span>':'')+(S.info.bad?'<span>・読み取れない行 '+S.info.bad+' 件</span>':'');
   if(!$('#status').getAttribute('data-err'))$('#status').innerHTML=infoHtml;
   if(S.tab==='tx'){renderList();if(keepQ){var q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
+  document.querySelectorAll('.scroll.tr').forEach(function(el){el.scrollLeft=el.scrollWidth});
   var sc=$('#chartScroll');
   if(sc){var n2=A.months.length,i2=A.months.indexOf(S.sel);sc.scrollLeft=i2>=0?(i2+.5)/n2*sc.scrollWidth-sc.clientWidth/2:sc.scrollWidth}
 }
@@ -1005,7 +1057,7 @@ function txList(){
 }
 function renderList(){
   var box=$('#txlist');if(!box)return;
-  var l=txList(),shown=l.slice(0,S.lim),tot=sum(l,function(t){return t.amt}),multi=S.sel==='all'||S.sel==='r3';
+  var l=txList(),shown=l.slice(0,S.lim),tot=sum(l,function(t){return t.amt}),multi=!/^\d{4}-\d{2}$/.test(S.sel);
   $('#txsum').textContent=l.length+'件 ／ 合計 '+yen(S.kind==='all'?tot:Math.abs(tot));
   box.innerHTML=shown.length?shown.map(function(t){
     var d=t.d,ds=(multi?(d.getFullYear()%100)+'/':'')+(d.getMonth()+1)+'/'+d.getDate();
@@ -1013,12 +1065,279 @@ function renderList(){
   var mo=$('#more');if(mo)mo.hidden=shown.length>=l.length;
 }
 
+/* ---------- 集計の道具: 月を並べて平均を出す ---------- */
+var FOOD_RE=/食費|食料|外食/,HOUSE_RE=/住居|住宅|家賃/;
+// 指定した月の「1か月あたり」の平均（収入・支出・貯蓄・固定費・分類別・少額）
+function mstat(ms){
+  var set={},r={n:ms.length,ms:ms,inc:0,exp:0,sav:0,fix:0,cat:{},icat:{},scat:{},small:0,smallN:0,per:{}};
+  ms.forEach(function(m){set[m]=1;r.per[m]={inc:0,exp:0,sav:0}});
+  S.tx.forEach(function(t){if(!set[t.ym])return;var p=r.per[t.ym];
+    if(t.amt>0){r.inc+=t.amt;p.inc+=t.amt;r.icat[t.cat]=(r.icat[t.cat]||0)+t.amt}
+    else if(t.saving){r.sav-=t.amt;p.sav-=t.amt;r.scat[t.cat]=(r.scat[t.cat]||0)-t.amt}
+    else{r.exp-=t.amt;p.exp-=t.amt;r.cat[t.cat]=(r.cat[t.cat]||0)-t.amt;if(isFixedTx(t))r.fix-=t.amt;if(-t.amt<1000){r.small-=t.amt;r.smallN++}}});
+  if(!r.n)return r;
+  ['inc','exp','sav','fix','small','smallN'].forEach(function(k){r[k]/=r.n});
+  [r.cat,r.icat,r.scat].forEach(function(o){Object.keys(o).forEach(function(k){o[k]/=r.n})});
+  return r;
+}
+function doneMonths(){return monthsOf(S.tx).filter(function(m){return m!==S.partial})}
+function man(v){var a=Math.abs(v);return (v<0?'-':'')+(a>=10000?(Math.round(a/1000)/10).toLocaleString('ja-JP')+'万':Math.round(a).toLocaleString('ja-JP'))}
+function segUI(attr,cur,opts,label){return '<div class="seg sm2" role="group" aria-label="'+label+'">'+opts.map(function(o){return '<button type="button" data-'+attr+'="'+o[0]+'" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>'}
+
+/* ---------- 推移タブ: 年ごと・月ごとに並べて比べる ---------- */
+// 区切り（年 or 月）ごとの集計。平均は途中の月を除いた月で出す
+function buckets(u){
+  var keys=u==='year'?yearsOf(S.tx):monthsOf(S.tx).slice(-12);
+  return keys.map(function(k){
+    var ms=monthsOf(S.tx).filter(function(m){return u==='year'?m.slice(0,4)===k:m===k});
+    var done=ms.filter(function(m){return m!==S.partial}),st=mstat(done.length?done:ms),tot=mstat(ms);
+    ['inc','exp','sav','fix'].forEach(function(f){tot[f]*=tot.n});
+    [tot.cat,tot.icat,tot.scat].forEach(function(o){Object.keys(o).forEach(function(c){o[c]*=tot.n})});
+    return{k:k,lab:u==='year'?k+'年':(+k.slice(5))+'月',lab2:u==='year'?k+'年':ymLabel(k),n:ms.length,partial:u==='year'?ms.length<12:k===S.partial,avg:st,tot:tot};
+  });
+}
+function bval(b,f,c){var o=(S.tu==='year'&&S.ta==='avg')?b.avg:b.tot;return c===undefined?o[f]:(o[f][c]||0)}
+function trendBars(B){
+  var u=S.tu,slot=u==='year'?120:58,bw=u==='year'?24:12,pl=44,pr=8,pt=26,pb=34,H=230,W=pl+pr+Math.max(B.length,3)*slot,ph=H-pt-pb;
+  var mx=nice(Math.max.apply(null,B.map(function(b){return Math.max(bval(b,'inc'),bval(b,'exp'),bval(b,'sav'))}).concat([1])));
+  var sy=function(v){return pt+ph-v/mx*ph},g='';
+  for(var i=0;i<=4;i++){var v=mx/4*i,y=sy(v);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end">'+short(Math.round(v))+'</text>'}
+  B.forEach(function(b,i){
+    var x0=pl+i*slot+(slot-(bw*3+8))/2,vs=[['inc','var(--inc)'],['exp','var(--exp)'],['sav','var(--p)']];
+    vs.forEach(function(x,j){var v=bval(b,x[0]);g+='<path d="'+barPath(x0+j*(bw+4),sy(v),bw,ph+pt-sy(v),u==='year'?6:3)+'" fill="'+x[1]+'"/>'});
+    var I=bval(b,'inc'),rate=I>0?(I-bval(b,'exp'))/I*100:null;
+    if(rate!==null)g+='<text x="'+(pl+i*slot+slot/2)+'" y="'+(pt-10)+'" text-anchor="middle" style="fill:var(--ink2);font-weight:800">'+(u==='year'?'貯蓄率 ':'')+Math.round(rate)+'%</text>';
+    g+='<text x="'+(pl+i*slot+slot/2)+'" y="'+(H-pb+16)+'" text-anchor="middle" style="fill:var(--ink2);font-weight:700">'+esc(b.lab)+'</text>';
+    if(u==='month'&&(i===0||b.k.slice(5)==='01'))g+='<text x="'+(pl+i*slot+slot/2)+'" y="'+(H-pb+30)+'" text-anchor="middle">'+b.k.slice(0,4)+'</text>';
+    var tip=b.lab2+(b.partial?(u==='year'?'（'+b.n+'か月分）':'（途中）'):'')+'\n収入 '+yen(I)+'\n支出 '+yen(bval(b,'exp'))+'\n貯蓄・投資 '+yen(bval(b,'sav'));
+    g+='<rect x="'+(pl+i*slot)+'" y="0" width="'+slot+'" height="'+H+'" fill="transparent" data-tip="'+esc(tip)+'"/>';
+  });
+  return '<div class="scroll tr"><svg style="width:100%;min-width:'+Math.min(W,u==='year'?0:W)+'px;height:auto" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="区切りごとの収入・支出・貯蓄">'+g+'</svg></div>';
+}
+function yearTable(B){
+  var rows=[['収入','inc'],['支出','exp'],['うち固定費','fix'],['貯蓄・投資','sav']];
+  var h='<div class="scroll tr"><table class="yt"><thead><tr><th></th>'+B.map(function(b){return '<th>'+esc(b.lab)+(b.partial&&S.tu==='year'?'<small>'+b.n+'か月</small>':b.partial?'<small>途中</small>':'')+'</th>'}).join('')+'</tr></thead><tbody>';
+  rows.forEach(function(r){h+='<tr><th>'+r[0]+'</th>'+B.map(function(b){return '<td>'+man(bval(b,r[1]))+'</td>'}).join('')+'</tr>'});
+  h+='<tr class="bal"><th>収支</th>'+B.map(function(b){var v=bval(b,'inc')-bval(b,'exp');return '<td style="color:var(--'+(v>=0?'good':'crit')+')">'+(v>=0?'+':'')+man(v)+'</td>'}).join('')+'</tr>';
+  h+='<tr><th>貯蓄率</th>'+B.map(function(b){var I=bval(b,'inc');return '<td>'+(I>0?((I-bval(b,'exp'))/I*100).toFixed(1)+'%':'—')+'</td>'}).join('')+'</tr>';
+  return h+'</tbody></table></div>';
+}
+// 貯まったお金の累計（月ごと）
+function cumChart(){
+  var ms=monthsOf(S.tx);if(ms.length<2)return '';
+  var by={};ms.forEach(function(m){by[m]={n:0,s:0}});
+  S.tx.forEach(function(t){if(t.amt>0)by[t.ym].n+=t.amt;else if(t.saving){by[t.ym].s-=t.amt}else by[t.ym].n+=t.amt});
+  var a=0,b=0,P=ms.map(function(m){a+=by[m].n;b+=by[m].s;return{m:m,a:a,b:b}});
+  var W=380,H=200,pl=40,pr=10,pt=14,pb=28,ph=H-pt-pb,pw=W-pl-pr;
+  var lo=Math.min(0,Math.min.apply(null,P.map(function(p){return Math.min(p.a,p.b)}))),hi=Math.max.apply(null,P.map(function(p){return Math.max(p.a,p.b)}).concat([1]));
+  hi=nice(hi-lo)+lo;var sy=function(v){return pt+ph-(v-lo)/(hi-lo)*ph},sx=function(i){return pl+(P.length===1?pw/2:i/(P.length-1)*pw)},g='';
+  for(var i=0;i<=4;i++){var v=lo+(hi-lo)/4*i;g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+sy(v)+'" y2="'+sy(v)+'" stroke="var(--line)"/><text x="'+(pl-6)+'" y="'+(sy(v)+4)+'" text-anchor="end">'+short(Math.round(v))+'</text>'}
+  if(lo<0)g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+sy(0)+'" y2="'+sy(0)+'" stroke="var(--ink2)" stroke-width="1.2"/>';
+  var line=function(f){return P.map(function(p,i){return (i?'L':'M')+sx(i).toFixed(1)+' '+sy(p[f]).toFixed(1)}).join('')};
+  g+='<path d="'+line('a')+'L'+sx(P.length-1)+' '+sy(Math.max(lo,0))+'L'+sx(0)+' '+sy(Math.max(lo,0))+'Z" fill="color-mix(in srgb,var(--inc) 14%,transparent)"/>';
+  g+='<path d="'+line('a')+'" fill="none" stroke="var(--inc)" stroke-width="2.5" stroke-linejoin="round"/><path d="'+line('b')+'" fill="none" stroke="var(--p)" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"/>';
+  P.forEach(function(p,i){if(i===0||p.m.slice(5)==='01'||i===P.length-1)g+='<text x="'+sx(i)+'" y="'+(H-pb+18)+'" text-anchor="'+(i===0?'start':i===P.length-1?'end':'middle')+'">'+(p.m.slice(5)==='01'||i===0?p.m.slice(0,4)+'/':'')+(+p.m.slice(5))+'</text>';
+    g+='<rect x="'+(sx(i)-pw/P.length/2)+'" y="0" width="'+(pw/P.length)+'" height="'+H+'" fill="transparent" data-tip="'+esc(ymLabel(p.m)+'までの累計\n収入−支出 '+yen(p.a)+'\nうち貯蓄・投資 '+yen(p.b))+'"/>'});
+  var last=P[P.length-1];
+  return '<section class="card">'+cardHead('trend','貯まったお金の累計')+'<p class="sub2">読み込んだ最初の月から、収入から支出を引いた額を積み上げています。</p>'+
+    '<div class="legend"><span><i class="sw" style="background:var(--inc)"></i>収入−支出の累計 '+yen(last.a)+'</span><span><i class="sw" style="background:var(--p)"></i>うち貯蓄・投資 '+yen(last.b)+'</span></div>'+
+    '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="貯まったお金の累計">'+g+'</svg></section>';
+}
+// 分類×区切りのヒートマップ。色の濃さは分類ごとに一番多い区切りを基準にする
+function heatCard(B){
+  var k=S.hk,f=k==='inc'?'icat':k==='sav'?'scat':'cat',tot={};
+  B.forEach(function(b){var o=b.tot[f];Object.keys(o).forEach(function(c){tot[c]=(tot[c]||0)+o[c]})});
+  var cs=Object.keys(tot).sort(function(a,b){return tot[b]-tot[a]}),top=cs.slice(0,14),rest=cs.slice(14);
+  var cb=B.filter(function(b){return !(S.tu==='month'&&b.partial)}),lb=cb[cb.length-1],pb=cb[cb.length-2];
+  var row=function(c,vals){var mx=Math.max.apply(null,vals.concat([1])),d=lb&&pb?vals[B.indexOf(lb)]-vals[B.indexOf(pb)]:0;
+    var thr=Math.max(1000,mx*.05),cl=k==='exp'?(d>0?'crit':'good'):(d>0?'good':'crit');
+    return '<tr><th>'+(c?'<button type="button" class="gotx" data-cat="'+esc(c)+'" style="'+catStyle(c)+'"><i class="dot"></i>'+esc(c)+'</button>':'<span class="oth">その他 '+rest.length+'分類</span>')+'</th>'+vals.map(function(v){
+      return '<td style="--l:'+(v>0?Math.round(10+v/mx*62):0)+'%">'+(v>0?man(v):'')+'</td>'}).join('')+
+      (pb?'<td class="dd" style="color:var(--'+(Math.abs(d)<thr?'muted':cl)+')">'+(Math.abs(d)<thr?'→':(d>0?'▲':'▼')+man(Math.abs(d)))+'</td>':'')+'</tr>'};
+  var h='<div class="scroll tr"><table class="hm hm-'+k+'"><thead><tr><th></th>'+B.map(function(b){return '<th>'+esc(b.lab)+'</th>'}).join('')+(pb?'<th>'+esc(lb.lab)+'<br>の変化</th>':'')+'</tr></thead><tbody>';
+  top.forEach(function(c){h+=row(c,B.map(function(b){return bval(b,f,c)}))});
+  if(rest.length)h+=row('',B.map(function(b){return sum(rest,function(c){return bval(b,f,c)})}));
+  h+='</tbody></table></div>';
+  var unit=S.tu==='year'?(S.ta==='avg'?'月平均':'年の合計'):'月の合計';
+  return '<section class="card">'+cardHead('pie','分類ごとの推移')+segUI('hk',k,[['exp','支出'],['inc','収入'],['sav','貯蓄・投資']],'種類')+
+    '<p class="sub2" style="margin-top:10px">'+unit+'の金額です。色が濃いほど、その分類の中で金額が多い'+(S.tu==='year'?'年':'月')+'です。'+(pb?'右端は '+esc(pb.lab)+' から '+esc(lb.lab)+' への変化です。':'')+'</p>'+
+    (cs.length?h:'<p class="empty">この種類の記録はありません。</p>')+'<p class="foot" style="margin-top:8px">分類名をタップすると、その分類の明細を見られます。</p></section>';
+}
+// 2つの区切りを選んで比べる
+function compareCard(B){
+  if(B.length<2)return '';
+  var cb=B.filter(function(b){return !(S.tu==='month'&&b.partial)});if(cb.length<2)cb=B;
+  var ks=B.map(function(b){return b.k});
+  if(ks.indexOf(S.cmpA)<0||ks.indexOf(S.cmpB)<0||S.cmpA===S.cmpB){S.cmpB=cb[cb.length-1].k;S.cmpA=cb[cb.length-2].k}
+  var a=B[ks.indexOf(S.cmpA)],b=B[ks.indexOf(S.cmpB)],useAvg=S.tu==='year';
+  var V=function(x,f,c){var o=useAvg?x.avg:x.tot;return c===undefined?o[f]:(o[f][c]||0)};
+  var sel=function(id,v){return '<select id="'+id+'" aria-label="比べる'+(id==='cmpA'?'前':'後')+'の期間">'+B.map(function(x){return '<option value="'+x.k+'"'+(x.k===v?' selected':'')+'>'+esc(x.lab2)+(x.partial?(S.tu==='year'?'（'+x.n+'か月分）':'（途中）'):'')+'</option>'}).join('')+'</select>'};
+  var sm=[['支出','exp',true],['収入','inc',false],['貯蓄・投資','sav',false]].map(function(r){var va=V(a,r[1]),vb=V(b,r[1]),d=vb-va,bad=r[2]?d>0:d<0;
+    return '<div class="cmpS"><small>'+r[0]+'</small><b>'+man(vb)+'</b><span style="color:var(--'+(Math.abs(d)<1000?'muted':bad?'crit':'good')+')">'+(d>=0?'+':'')+man(d)+(va>0?'（'+(d>=0?'+':'')+(d/va*100).toFixed(0)+'%）':'')+'</span></div>'}).join('');
+  var all={};Object.keys(a.tot.cat).concat(Object.keys(b.tot.cat)).forEach(function(c){all[c]=1});
+  var df=Object.keys(all).map(function(c){return{n:c,a:V(a,'cat',c),b:V(b,'cat',c),d:V(b,'cat',c)-V(a,'cat',c)}}).filter(function(x){return Math.abs(x.d)>=500}).sort(function(x,y){return y.d-x.d});
+  var ups=df.filter(function(x){return x.d>0}).slice(0,6),dns=df.filter(function(x){return x.d<0}).slice(-6),mx=Math.max.apply(null,ups.concat(dns).map(function(x){return Math.abs(x.d)}).concat([1]));
+  var row=function(x){var up=x.d>0;return '<button type="button" class="rrow chg" data-cat="'+esc(x.n)+'"><div class="crow"><span class="ar '+(up?'up':'dn')+'">'+(up?'▲':'▼')+'</span><span class="cn">'+esc(x.n)+'</span><span class="cd" style="color:var(--'+(up?'crit':'good')+')">'+(up?'+':'-')+yen(Math.abs(x.d))+'</span></div><div class="cbar"><i style="width:'+Math.max(3,Math.abs(x.d)/mx*100)+'%;background:var(--'+(up?'crit':'good')+')"></i></div><div class="cs">'+esc(a.lab)+' '+yen(x.a)+' → '+esc(b.lab)+' '+yen(x.b)+'</div></button>'};
+  return '<section class="card">'+cardHead('swap','2つの期間を比べる')+'<div class="cmpsel">'+sel('cmpA',S.cmpA)+'<span>→</span>'+sel('cmpB',S.cmpB)+'</div>'+
+    '<p class="sub2" style="margin-top:8px">'+(useAvg?'年によって月の数が違うので、1か月あたりの平均で比べます。':'それぞれの月の合計で比べます。')+'</p><div class="cmpgrid">'+sm+'</div>'+
+    (ups.length?'<h3 class="cmph">増えた分類</h3>'+ups.map(row).join(''):'')+(dns.length?'<h3 class="cmph">減った分類</h3>'+dns.reverse().map(row).join(''):'')+
+    (!ups.length&&!dns.length?'<p class="empty">大きな違いはありません。</p>':'')+'</section>';
+}
+function tabTrend(){
+  var B=buckets(S.tu),u=S.tu;
+  var h='<div class="trendctl">'+segUI('tu',u,[['year','年ごと'],['month','月ごと（直近12か月）']],'区切り')+(u==='year'?segUI('ta',S.ta,[['avg','月平均'],['sum','年の合計']],'金額の出し方'):'')+'</div>';
+  if(u==='year'&&B.length<2)h+='<div class="card hint"><strong>年の比較には、2年分以上のデータが必要です</strong><span>いまのデータは '+(B[0]?esc(B[0].lab):'')+' だけです。月ごとの比較は「月ごと」で見られます。</span></div>';
+  h+='<section class="card">'+cardHead('bars',(u==='year'?'年':'月')+'ごとの収支')+'<div class="legend"><span><i class="sw" style="background:var(--inc)"></i>収入</span><span><i class="sw" style="background:var(--exp)"></i>支出</span><span><i class="sw" style="background:var(--p)"></i>貯蓄・投資</span>'+(u==='year'?'<span>'+(S.ta==='avg'?'1か月あたりの平均':'1年の合計')+'</span>':'')+'</div>'+trendBars(B)+yearTable(B)+
+    (u==='year'&&B.some(function(b){return b.partial})?'<p class="foot" style="margin-top:8px">12か月に満たない年は、ある月だけで計算しています。月平均で比べると公平です。</p>':'')+'</section>';
+  h+=compareCard(B)+heatCard(B)+cumChart();
+  return h;
+}
+
+/* ---------- レポートタブ: ブラウザの中で計算した家計の診断 ---------- */
+function repData(){
+  var all=doneMonths(),sel=monthsOf(S.tx).filter(inSelYm),pm=sel.filter(function(m){return m!==S.partial});
+  var partialOnly=!pm.length;if(partialOnly)pm=sel;
+  var md=modeOf(),recent=pm,base=[];
+  if(md==='all'||md==='r3'){if(md==='all'&&pm.length>=6){recent=pm.slice(-3);base=pm.slice(0,-3).slice(-12)}else{var i0=all.indexOf(pm[0]);base=i0>0?all.slice(Math.max(0,i0-pm.length),i0):[]}}
+  else{var i=all.indexOf(pm[0]),n=md==='month'?3:pm.length;base=i>0?all.slice(Math.max(0,i-n),i):[];
+    if(md==='year'){var py=String(+S.sel.slice(1)-1),pys=all.filter(function(m){return m.slice(0,4)===py});if(pys.length)base=pys}}
+  var P=mstat(pm),R=mstat(recent),Bs=base.length?mstat(base):null;
+  // 安定度は6か月以上で見る（足りなければ前の月を足す）
+  var vm=pm.slice();if(vm.length<6){var j=all.indexOf(vm[0]);if(j>0)vm=all.slice(Math.max(0,j-(6-vm.length)),j).concat(vm)}
+  var ve=vm.map(function(m){return mstat([m]).exp}),mean=sum(ve,function(x){return x})/Math.max(1,ve.length);
+  var cv=ve.length>=3&&mean>0?Math.sqrt(sum(ve,function(x){return (x-mean)*(x-mean)})/ve.length)/mean:null;
+  return{P:P,R:R,B:Bs,pm:pm,recent:recent,base:base,cv:cv,cvN:ve.length,partialOnly:partialOnly,md:md};
+}
+function axes(D){
+  var P=D.P,I=P.inc,ax=[];
+  var catSum=function(re,o){return sum(Object.keys(o).filter(function(c){return re.test(c)}),function(c){return o[c]})};
+  var rate=I>0?(I-P.exp)/I*100:null,fr=I>0?P.fix/I*100:null,hr=I>0?catSum(HOUSE_RE,P.cat)/I*100:0,fd=I>0?catSum(FOOD_RE,P.cat)/I*100:0;
+  var pace=D.B&&D.B.exp>0&&!D.partialOnly?(D.R.exp-D.B.exp)/D.B.exp*100:null;
+  ax.push({k:'save',n:'貯める力',sn:'貯める力',s:rate===null?null:clamp(rate/25*100,0,100),v:rate,d:rate===null?'収入の記録がありません':'収入の '+rate.toFixed(1)+'% を残せています（目安20%）'});
+  ax.push({k:'fix',n:'固定費の軽さ',sn:'固定費',s:fr===null?null:clamp((60-fr)/30*100,0,100),v:fr,d:fr===null?'':'固定費は収入の '+fr.toFixed(1)+'%（目安35%以下）'});
+  ax.push({k:'stab',n:'安定度',sn:'安定度',s:D.cv===null?null:clamp((0.45-D.cv)/0.37*100,0,100),v:D.cv,d:D.cv===null?'':'直近'+D.cvN+'か月の支出のぶれは ±'+Math.round(D.cv*100)+'%'});
+  ax.push({k:'pace',n:'ペース',sn:'ペース',s:pace===null?null:(pace<=0?100:clamp(100-pace*3,0,100)),v:pace,d:pace===null?'比べる前の期間がありません':'前の期間より支出が '+(pace>=0?'+':'')+pace.toFixed(1)+'%'});
+  ax.push({k:'bal',n:'生活費のバランス',sn:'バランス',s:I>0?clamp(100-(Math.max(0,hr-30)+Math.max(0,fd-15))*4,0,100):null,v:null,d:I>0?'住居費は収入の '+hr.toFixed(0)+'%（目安30%）、食費は '+fd.toFixed(0)+'%（目安15%）':''});
+  return ax;
+}
+function grade(sc){return sc>=85?'S':sc>=70?'A':sc>=55?'B':sc>=40?'C':'D'}
+function typeOf(ax,rate){
+  var g=function(k){var a=ax.filter(function(x){return x.k===k})[0];return a&&a.s!==null?a.s:50};
+  if(rate!==null&&rate<0)return['赤字ぎみタイプ','支出が収入を上回っています。まずは大きい分類から見直すのが近道です。'];
+  if(g('save')>=80&&g('pace')>=70&&g('stab')>=60)return['コツコツ貯蓄タイプ','収入の多くを残せていて、支出のペースも落ち着いています。'];
+  if(g('save')>=80)return['しっかり貯まるタイプ','よく貯められています。支出の波やペースに気をつけると、さらに安定します。'];
+  if(g('pace')<40)return['支出が増えてきたタイプ','前の期間より支出が増えています。増えた分類を確かめてみましょう。'];
+  if(g('fix')<40)return['固定費が重めタイプ','毎月決まって出ていくお金が多めです。契約の見直しが効きやすい家計です。'];
+  if(g('stab')<35)return['月ごとに波があるタイプ','月によって支出が大きく変わります。大きな出費の月を前もって準備すると楽になります。'];
+  if(g('save')<40)return['貯蓄これからタイプ','収支は保てていますが、残せる額はまだ少なめです。'];
+  return['バランスタイプ','大きな偏りのない家計です。'];
+}
+function radar(ax){
+  var cx=150,cy=128,r=92,n=ax.length,g='',pt=function(i,v){var a=-Math.PI/2+i/n*Math.PI*2;return[cx+Math.cos(a)*r*v,cy+Math.sin(a)*r*v]};
+  [.25,.5,.75,1].forEach(function(f){g+='<polygon points="'+ax.map(function(_,i){return pt(i,f).join(',')}).join(' ')+'" fill="none" stroke="var(--line)"/>'});
+  ax.forEach(function(a,i){var p=pt(i,1);g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="var(--line)"/>'});
+  g+='<polygon points="'+ax.map(function(a,i){return pt(i,a.s===null?0.5:Math.max(.04,a.s/100)).join(',')}).join(' ')+'" fill="color-mix(in srgb,var(--p) 26%,transparent)" stroke="var(--p)" stroke-width="2.5" stroke-linejoin="round"/>';
+  ax.forEach(function(a,i){var p=pt(i,a.s===null?0.5:Math.max(.04,a.s/100)),q=pt(i,1.2);
+    g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="var(--p)"/>';
+    g+='<text x="'+q[0]+'" y="'+(q[1]+(q[1]<cy-40?-4:q[1]>cy+40?10:4))+'" text-anchor="'+(Math.abs(q[0]-cx)<10?'middle':q[0]<cx?'end':'start')+'" style="fill:var(--ink);font-weight:800;font-size:12px">'+a.sn+'</text>'+
+      '<text x="'+q[0]+'" y="'+(q[1]+(q[1]<cy-40?-4:q[1]>cy+40?10:4)+14)+'" text-anchor="'+(Math.abs(q[0]-cx)<10?'middle':q[0]<cx?'end':'start')+'" style="font-size:11px">'+(a.s===null?'—':Math.round(a.s)+'点')+'</text>'});
+  return '<svg viewBox="-30 -6 360 280" class="radar" role="img" aria-label="家計の5つの観点">'+g+'</svg>';
+}
+// 良かった点・見直しどころ（効果の目安つき）
+function points(D,ax){
+  var P=D.P,R=D.R,B=D.B,good=[],bad=[],I=P.inc,rate=I>0?(I-P.exp)/I*100:null;
+  var bl=D.md==='year'?'前の年':D.md==='month'?'直前3か月':D.md==='all'?'それより前':'その前の期間';
+  if(rate!==null&&rate>=20)good.push({h:'収入の '+rate.toFixed(0)+'% を残せています',b:'目安の20%を上回っています。月 '+yen(I-P.exp)+' のペースです。'});
+  if(P.sav>0)good.push({h:'貯蓄・投資に月 '+yen(P.sav)+' を回せています',b:'支出とは分けて数えています。'+Object.keys(P.scat).sort(function(a,b){return P.scat[b]-P.scat[a]}).slice(0,2).map(function(c){return c+' '+yen(P.scat[c])}).join('、')+'。'});
+  var diffs=[];
+  if(B){var ks={};Object.keys(R.cat).concat(Object.keys(B.cat)).forEach(function(k){ks[k]=1});
+    diffs=Object.keys(ks).map(function(k){return{n:k,d:(R.cat[k]||0)-(B.cat[k]||0),r:R.cat[k]||0,b:B.cat[k]||0}});
+    var thr=Math.max(2000,B.exp*.03);
+    diffs.filter(function(x){return x.d<=-thr}).sort(function(a,b){return a.d-b.d}).slice(0,2).forEach(function(x){good.push({h:x.n+'が月 '+yen(-x.d)+' 減りました',b:bl+'の月平均 '+yen(x.b)+' → '+yen(x.r)+'。'})});
+    diffs.filter(function(x){return x.d>=thr&&!HOUSE_RE.test(x.n)}).sort(function(a,b){return b.d-a.d}).slice(0,2).forEach(function(x){bad.push({h:x.n+'が月 '+yen(x.d)+' 増えています',b:bl+'の月平均 '+yen(x.b)+' → '+yen(x.r)+'。'+bl+'の水準に戻すと、月 '+yen(x.d)+' 浮きます。',e:x.d,c:x.n})});
+  }
+  var fr=I>0?P.fix/I*100:null;
+  if(fr!==null&&fr<=35&&P.fix>0)good.push({h:'固定費は収入の '+fr.toFixed(0)+'% に収まっています',b:'目安の35%以下です。'});
+  if(fr!==null&&fr>35)bad.push({h:'固定費が収入の '+fr.toFixed(0)+'% です',b:'家賃・通信・保険・サブスクなどを1割下げると、月 '+yen(P.fix*.1)+' 浮きます。',e:P.fix*.1});
+  if(P.smallN>=15)bad.push({h:'1,000円未満の支出が月 '+Math.round(P.smallN)+' 回あります',b:'合計で月 '+yen(P.small)+'。半分にできると月 '+yen(P.small/2)+' 浮きます。',e:P.small/2});
+  if(rate!==null&&rate<20&&rate>-100){var need=I*.2-(I-P.exp);if(need>0)bad.push({h:'貯蓄率20%まで、あと月 '+yen(need)+' です',b:'いまは収入の '+rate.toFixed(1)+'% を残せています。',e:0})}
+  var top=Object.keys(P.cat).sort(function(a,b){return P.cat[b]-P.cat[a]})[0];
+  if(top&&P.exp>0&&P.cat[top]/P.exp>.3&&!HOUSE_RE.test(top)&&!bad.some(function(x){return x.c===top}))bad.push({h:top+'が支出の '+Math.round(P.cat[top]/P.exp*100)+'% を占めています',b:'月 '+yen(P.cat[top])+'。1割減らすと月 '+yen(P.cat[top]*.1)+' 浮きます。',e:P.cat[top]*.1});
+  var st=ax.filter(function(a){return a.k==='stab'})[0];if(st&&st.s!==null&&st.s>=70)good.push({h:'月ごとの支出が安定しています',b:st.d+'。'});
+  return{good:good.slice(0,3),bad:bad.slice(0,3),diffs:diffs};
+}
+function tabRep(A){
+  if(!S.tx.length)return '';
+  var D=repData(),P=D.P,ax=axes(D),valid=ax.filter(function(a){return a.s!==null}),I=P.inc;
+  if(!valid.length||(!I&&!P.exp))return '<div class="card empty">この期間は、診断できるだけの記録がありません。</div>';
+  var sc=Math.round(sum(valid,function(a){return a.s})/valid.length),gr=grade(sc),rate=I>0?(I-P.exp)/I*100:null,ty=typeOf(ax,rate),pts=points(D,ax);
+  var ring=2*Math.PI*44,h='';
+  h+='<div class="hero rephero"><div class="hl">'+esc(selLabel())+'の家計レポート'+(D.pm.length>1?'（'+D.pm.length+'か月）':'')+'</div><div class="rh"><div class="gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9"/><circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(ring*sc/100).toFixed(1)+' '+ring.toFixed(1)+'" transform="rotate(-90 50 50)"/></svg><div><b>'+sc+'</b><small>/100点</small></div></div>'+
+    '<div class="rt"><span class="grade">ランク '+gr+'</span><b>'+ty[0]+'</b><p>'+ty[1]+'</p></div></div></div>';
+  if(S.sample)h+='<div class="card hint"><strong>サンプルデータの診断です</strong><span>自分のデータを読み込むと、そのデータで診断します。</span><button class="btn" id="pickFile" type="button">データを読み込む</button></div>';
+  // ひとことまとめ
+  var tops=Object.keys(P.cat).sort(function(a,b){return P.cat[b]-P.cat[a]}),s=[];
+  if(I>0)s.push((D.pm.length>1?'1か月あたり、':'')+'収入 '+yen(I)+' に対して支出は '+yen(P.exp)+(P.sav?'、貯蓄・投資は '+yen(P.sav):'')+'。'+(rate>=0?'収入の '+rate.toFixed(1)+'% を残せています。':'支出が収入を '+yen(P.exp-I)+' 上回っています。'));
+  else s.push('この期間は収入の記録がなく、支出は'+(D.pm.length>1?'月平均 ':'')+yen(P.exp)+'です。');
+  if(tops[0]&&P.exp>0)s.push('いちばん大きい支出は'+tops[0]+'で、支出の '+Math.round(P.cat[tops[0]]/P.exp*100)+'%'+(tops[1]?'。次が'+tops[1]+'（'+Math.round(P.cat[tops[1]]/P.exp*100)+'%）':'')+'です。');
+  if(D.B){var d=pts.diffs.slice().sort(function(a,b){return b.d-a.d}),up=d[0],dn=d[d.length-1],lab=D.md==='year'?'前の年':D.md==='month'?'直前3か月の平均':D.md==='all'?'それより前の月平均':'その前の期間';
+    var pc=D.B.exp>0?(D.R.exp-D.B.exp)/D.B.exp*100:0;
+    s.push((D.md==='all'?'直近3か月の支出は':'支出は')+lab+'より '+(pc>=0?'+':'')+pc.toFixed(1)+'%'+(up&&up.d>=1000?'。増えたのは'+up.n+'（月 +'+yen(up.d)+'）':'')+(dn&&dn.d<=-1000?'、減ったのは'+dn.n+'（月 -'+yen(-dn.d)+'）':'')+'です。')}
+  if(D.partialOnly)s.push('この月はまだ途中までのデータです。');
+  h+='<section class="card">'+cardHead('bulb','ひとことで言うと')+'<p class="sum1">'+esc(s.join(''))+'</p></section>';
+  h+='<section class="card">'+cardHead('check','5つの観点')+radar(ax)+'<div class="axl">'+ax.map(function(a){return '<div><b>'+a.n+'</b><span>'+(a.s===null?'—':Math.round(a.s)+'点')+'</span><small>'+esc(a.d||'')+'</small></div>'}).join('')+'</div></section>';
+  var li=function(arr,cl){return arr.map(function(x){return '<div class="pt '+cl+'"><i>'+(cl==='g'?'◎':'△')+'</i><div><h3>'+esc(x.h)+'</h3><p>'+esc(x.b)+'</p></div>'+(x.c?'<button type="button" class="gotx btn sub sm" data-cat="'+esc(x.c)+'">明細</button>':'')+'</div>'}).join('')};
+  h+='<section class="card">'+cardHead('save','よかった点')+(pts.good.length?li(pts.good,'g'):'<p class="empty">この期間には見つかりませんでした。</p>')+'</section>';
+  h+='<section class="card">'+cardHead('swap','見直すと効きそうな点')+(pts.bad.length?li(pts.bad,'b'):'<p class="empty">目立つ点はありません。</p>')+'</section>';
+  // 1年後の見通し
+  var pjm=D.md==='year'?D.pm:(function(){var all=doneMonths(),k=all.indexOf(D.pm[D.pm.length-1]);return k<0?D.pm:all.slice(Math.max(0,k-11),k+1)})(),Q=mstat(pjm);
+  if(Q.inc>0){var net=(Q.inc-Q.exp)*12,eff=Math.min(Q.exp*.3,sum(pts.bad,function(x){return x.e||0}))*12,mx=Math.max(Math.abs(net),Math.abs(net+eff),1);
+    var bar=function(v,c){return '<div class="fbar pj"><i style="width:'+Math.max(2,Math.abs(v)/mx*100)+'%;background:'+c+'"></i></div>'};
+    h+='<section class="card">'+cardHead('trend','このペースが1年続くと')+'<div class="ol"><b>'+(net>=0?'約 '+yen(net):'約 '+yen(-net)+' 不足')+'</b><span>'+(net>=0?'が手元に残る見込み':'する見込み')+(Q.sav?'（うち貯蓄・投資 '+yen(Q.sav*12)+'）':'')+'</span></div>'+
+      bar(net,net>=0?'var(--inc)':'var(--crit)')+(eff>0?'<div class="pjl">見直しどころを全部やると<b>約 '+yen(net+eff)+'</b></div>'+bar(net+eff,'var(--p)'):'')+
+      '<p class="foot" style="margin-top:8px">'+(D.md==='year'?selLabel()+'の':'直近'+pjm.length+'か月の')+'月平均の収支（ボーナスなども含む）を12倍した目安です。</p></section>';
+  }
+  // AIに相談する文章
+  var txt=aiPrompt(D,ax,sc,gr,ty);
+  h+='<section class="card noshot">'+cardHead('bulb','AIにもっと詳しく聞く')+'<p class="sub2">この診断は、ブラウザの中で計算したものです。AIの意見も聞きたいときは、集計した数字だけをまとめた文章をコピーして、ふだん使っているAIのチャットに自分で貼り付けてください。明細の1件ずつ（日付・メモ・お店の名前）は入れていません。</p>'+
+    '<label class="setrow" style="padding:6px 0"><span>金額を千円単位に丸める</span><input type="checkbox" class="sw2" id="aiRound" role="switch"'+(S.aiRound?' checked':'')+'></label>'+
+    '<div class="row"><button class="btn" id="aiCopy" type="button">相談用の文章をコピー</button></div><details class="aipv"><summary>コピーされる文章を見る</summary><textarea id="aiText" readonly>'+esc(txt)+'</textarea></details></section>';
+  return h;
+}
+function aiPrompt(D,ax,sc,gr,ty){
+  var P=D.P,Y=function(v){v=S.aiRound?Math.round(v/1000)*1000:Math.round(v);return v.toLocaleString('ja-JP')+'円'},L=[];
+  L.push('私の家計を分析して、アドバイスをください。以下は家計簿アプリの記録を集計した数字です（個々の明細は含みません）。');
+  L.push('');
+  L.push('■ 期間: '+selLabel()+'（'+D.pm.length+'か月分'+(D.partialOnly?'・途中の月':'')+'）');
+  L.push('■ 1か月あたり: 収入 '+Y(P.inc)+' / 支出 '+Y(P.exp)+'（うち固定費 '+Y(P.fix)+'） / 貯蓄・投資 '+Y(P.sav)+(P.inc>0?' / 貯蓄率 '+((P.inc-P.exp)/P.inc*100).toFixed(1)+'%':''));
+  L.push('■ 分類別の支出（1か月あたり）: '+Object.keys(P.cat).sort(function(a,b){return P.cat[b]-P.cat[a]}).slice(0,15).map(function(c){return c+' '+Y(P.cat[c])}).join('、'));
+  var ic=Object.keys(P.icat);if(ic.length)L.push('■ 収入の内訳（1か月あたり）: '+ic.sort(function(a,b){return P.icat[b]-P.icat[a]}).map(function(c){return c+' '+Y(P.icat[c])}).join('、'));
+  var sc2=Object.keys(P.scat);if(sc2.length)L.push('■ 貯蓄・投資の内訳（1か月あたり）: '+sc2.map(function(c){return c+' '+Y(P.scat[c])}).join('、'));
+  if(D.B)L.push('■ 比べる前の期間（'+D.base.length+'か月）の1か月あたり: 収入 '+Y(D.B.inc)+' / 支出 '+Y(D.B.exp)+' / 貯蓄・投資 '+Y(D.B.sav));
+  var ys=yearsOf(S.tx);if(ys.length>=2)L.push('■ 年ごと（1か月あたり）: '+buckets('year').map(function(b){return b.lab+(b.partial?'（'+b.n+'か月分）':'')+' 収入 '+Y(b.avg.inc)+'・支出 '+Y(b.avg.exp)+'・貯蓄 '+Y(b.avg.sav)}).join(' / '));
+  var ms=monthsOf(S.tx).slice(-12);L.push('■ 月ごとの支出（直近'+ms.length+'か月）: '+ms.map(function(m){return m+' '+Y(mstat([m]).exp)+(m===S.partial?'(途中)':'')}).join('、'));
+  L.push('■ アプリの自動診断: '+sc+'点（ランク'+gr+'・'+ty[0]+'）。'+ax.filter(function(a){return a.s!==null}).map(function(a){return a.n+' '+Math.round(a.s)+'点'}).join('、'));
+  L.push('');
+  L.push('知りたいこと:');
+  L.push('1. この家計の良いところと課題');
+  L.push('2. 具体的に見直せそうな項目と、月にいくら減らせそうか');
+  L.push('3. 1年後に向けた現実的な目標');
+  L.push('貯金・積立・投資は支出に含めず、別に数えています。');
+  return L.join('\n');
+}
+function copyPrompt(){
+  var ta=$('#aiText');if(!ta)return;
+  var done=function(){toast('コピーしました。AIのチャットに貼り付けてください',3000)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(done,fallback);else fallback();
+  function fallback(){var d=ta.closest('details');if(d)d.open=true;ta.focus();ta.select();try{document.execCommand('copy');done()}catch(e){toast('コピーできませんでした。文章を長押しして選んでください',3500)}}
+}
+
 /* ---------- 1画面を丸ごと画像にする ---------- */
 var shotFile=null,shotUrl=null,shooting=false;
 function toast(msg,ms){var t=$('#toast');t.textContent=msg;t.hidden=!msg;clearTimeout(toast.h);if(msg&&ms)toast.h=setTimeout(function(){t.hidden=true},ms)}
 function shotName(){
-  var tab={sum:'サマリー',cat:'分類',tx:'明細'}[S.tab],d=new Date();
-  return {tab:tab,stamp:d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate(),file:'kakei-'+S.tab+'-'+(S.sel==='all'?'all':S.sel==='r3'?'3m':S.sel)+'.png'};
+  var tab={sum:'サマリー',cat:'分類',trend:'推移',rep:'レポート',tx:'明細'}[S.tab],d=new Date();
+  return {tab:tab,stamp:d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate(),file:'kakei-'+S.tab+'-'+(S.sel==='all'?'all':S.sel==='r3'?'3m':S.sel.replace(/^y/,''))+'.png'};
 }
 var SH={range:'all',theme:'keep',mask:false},shotParts=[];
 // 写せる範囲: 画面全体のほか、いちばん上のまとめとカード1枚ずつ
@@ -1026,12 +1345,12 @@ function shotTargets(){
   var out=$('#out'),list=[];
   Array.prototype.forEach.call(out.children,function(el){
     if(el.classList.contains('hero'))list.push({el:el,n:'いちばん上のまとめ'});
-    else if(el.tagName==='SECTION'&&el.classList.contains('card')){var h=el.querySelector('h2');if(h)list.push({el:el,n:h.textContent})}
+    else if(el.tagName==='SECTION'&&el.classList.contains('card')&&!el.classList.contains('noshot')){var h=el.querySelector('h2');if(h)list.push({el:el,n:h.textContent})}
   });
   return list;
 }
 // 金額だけを ●●● に置き換える（あとで元に戻す）
-var MASK_SEL='.hv,.tv,.dv,.wk span,svg text,.dcenter b,.ol b';
+var MASK_SEL='.hv,.tv,.dv,.wk span,svg text,.dcenter b,.ol b,.yt td,.hm td';
 function maskMoney(root){
   var saved=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
   while(n=w.nextNode()){
@@ -1055,7 +1374,7 @@ function makeShot(){
   var unmask=SH.mask?maskMoney(out):function(){};
   var skip=function(n){
     if(n.parentNode===out&&n!==head&&target&&n!==target)return false;
-    return !(n.classList&&(n.classList.contains('seg')||n.classList.contains('step')||n.classList.contains('hint')||n.id==='more'||(n.tagName==='LABEL'&&n.parentNode&&n.parentNode.classList&&n.parentNode.classList.contains('meta'))));
+    return !(n.classList&&(n.classList.contains('noshot')||n.classList.contains('seg')||n.classList.contains('step')||n.classList.contains('hint')||n.id==='more'||(n.tagName==='LABEL'&&n.parentNode&&n.parentNode.classList&&n.parentNode.classList.contains('meta'))));
   };
   var w=out.offsetWidth,h=(target?target.offsetHeight+head.offsetHeight+60:out.offsetHeight+16),pr=Math.min(3,Math.max(2,window.devicePixelRatio||2),Math.sqrt(16e6/(w*h)));
   var opt={pixelRatio:pr,backgroundColor:bg,filter:skip,style:{margin:'0',paddingBottom:'16px'}};
@@ -1198,12 +1517,13 @@ window.addEventListener('scroll',function(){tip.hidden=true;$('#fab').classList.
 document.addEventListener('dragover',function(e){e.preventDefault()});
 document.addEventListener('drop',function(e){e.preventDefault();var f=e.dataTransfer&&e.dataTransfer.files[0];if(f&&!(e.target.closest&&e.target.closest('#drop')))readFile(f)});
 function stepMonth(d){
-  var ms=monthsOf(S.tx),i=ms.indexOf(S.sel),j=i+d;
+  var ms=isYearSel(S.sel)?yearsOf(S.tx).map(function(y){return 'y'+y}):monthsOf(S.tx),i=ms.indexOf(S.sel),j=i+d;
   if(i>=0&&j>=0&&j<ms.length){S.sel=ms[j];S.lim=20;render()}
 }
 function setMode(md){
   var ms=monthsOf(S.tx);
   if(md==='all')S.sel='all';else if(md==='r3')S.sel='r3';
+  else if(md==='year'){if(!isYearSel(S.sel)){var ys=yearsOf(S.tx);S.sel='y'+(/^\d{4}-\d{2}$/.test(S.sel)?S.sel.slice(0,4):ys[ys.length-1])}}
   else if(!/^\d{4}-\d{2}$/.test(S.sel))S.sel=ms[ms.length-1];
   S.lim=20;render();
 }
@@ -1215,6 +1535,9 @@ document.addEventListener('click',function(e){
   if(t.closest('[data-close]')){closeSheets();return}
   if(x=t.closest('[data-day]')){var dd=+x.getAttribute('data-day');S.day=S.day===dd?null:dd;render();return}
   if(x=t.closest('[data-mode]')){setMode(x.getAttribute('data-mode'));return}
+  if(x=t.closest('[data-tu]')){S.tu=x.getAttribute('data-tu');render();return}
+  if(x=t.closest('[data-ta]')){S.ta=x.getAttribute('data-ta');render();return}
+  if(x=t.closest('[data-hk]')){S.hk=x.getAttribute('data-hk');render();return}
   if(x=t.closest('[data-ym]')){var m=x.getAttribute('data-ym');S.sel=m;S.lim=20;render();return}
   if(x=t.closest('[data-di]')){
     var c=$('#dcenter'),i=x.getAttribute('data-di'),on=c.getAttribute('data-on')===i;
@@ -1223,7 +1546,7 @@ document.addEventListener('click',function(e){
     c.setAttribute('data-on',on?'':i);return}
   if(x=t.closest('[data-cat]')){
     var k=x.getAttribute('data-cat');
-    if(x.classList.contains('rrow')){S.cat=k;S.tab='tx';window.scrollTo(0,0)}else S.cat=(!k||S.cat===k)?null:k;
+    if(x.classList.contains('rrow')||x.classList.contains('gotx')){S.cat=k;S.tab='tx';window.scrollTo(0,0)}else S.cat=(!k||S.cat===k)?null:k;
     S.lim=20;render();return}
   if(x=t.closest('[data-gp]')){var g=GRAD[+x.getAttribute('data-gp')];TH.c=g[1];TH.e=g[2];afterTheme();return}
   if(x=t.closest('[data-tc]')){TH.c=x.getAttribute('data-tc');TH.e=null;afterTheme();return}
@@ -1238,6 +1561,7 @@ document.addEventListener('click',function(e){
   else if(id==='shotShare')shareShot();
   else if(id==='shotCopy')copyShot();
   else if(id==='forget')forget();
+  else if(id==='aiCopy')copyPrompt();
   else if(t.id==='scrim')closeSheets();
 });
 document.addEventListener('keydown',function(e){
@@ -1251,6 +1575,8 @@ document.addEventListener('change',function(e){
   else if(id==='fut'){S.future=e.target.checked;applyFuture();save();render()}
   else if(id==='kind'){S.kind=e.target.value;S.lim=20;renderList()}
   else if(id==='sort'){S.sort=e.target.value;renderList()}
+  else if(id==='cmpA'||id==='cmpB'){S[id]=e.target.value;render()}
+  else if(id==='aiRound'){S.aiRound=e.target.checked;render()}
   else if(id==='shotRange'){SH.range=e.target.value;remakeShot()}
   else if(id==='shotTheme'){SH.theme=e.target.value;remakeShot()}
   else if(id==='shotMask'){SH.mask=e.target.checked;remakeShot()}
